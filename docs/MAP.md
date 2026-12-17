@@ -1,12 +1,12 @@
 ---
 title: "Documentation Map"
 layout: doc
-last_verified: 2026-11-09
+last_verified: 2026-12-17
 ---
 
 # Documentation Map
 
-last_verified: 2026-11-09
+last_verified: 2026-12-17
 
 | File | Domain | One-line topic | Last verified |
 |------|--------|----------------|--------------|
@@ -14,6 +14,7 @@ last_verified: 2026-11-09
 | architecture/genome-forms-review.md | architecture | Italian compact review of alternative genome forms against the strategy contract (cycle 010, issue #5) | 2026-10-18 |
 | architecture/genome-forms-guide.md | architecture | Italian extended guide to genome forms with worked examples per approach; linear score chosen (cycle 010, issue #5) | 2026-10-18 |
 | architecture/genome-indicators-catalog.md | architecture | Italian catalog of streaming indicators for the linear-score genome: formulas, state, warm-up, scale and redundancy; 7 inputs chosen by Luca (cycle 011, issue #6) | 2026-11-09 |
+| architecture/genome-encoding.md | architecture | Italian specification of the linear-score genome encoding: 15 genes, constraints, crossover and mutation, symmetries, canonical form and hash, with worked examples; Q1-Q11 chosen by Luca and Simone (cycle 012, issue #7) | 2026-12-17 |
 | architecture/use-case-eni-replay.md | architecture | ENI replay use case; interactive ArchiMate diagram and matrix generated from `archimate/eni-replay/` | 2026-10-11 |
 | decisions/ADR-001-static-snapshot.md | decisions | Why the PoC uses a static OHLCV snapshot and no runtime backend; Consilium engine v1 choice | 2026-09-29 |
 | decisions/ADR-002-archimate-structured-source.md | decisions | ArchiMate as a structured source with generated views (layout superseded by ADR-005) | 2026-10-05 |

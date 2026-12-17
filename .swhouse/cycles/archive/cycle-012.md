@@ -1,6 +1,8 @@
 ---
 cycle: 012
-status: open
+status: closed
+closed: 2026-12-17
+decision: DEFERRED
 opened: 2026-11-14
 problem: "Non è definito che cosa sia un gene nel genoma a punteggio lineare con i 7 ingressi scelti in R2, come si incrociano e mutano i genomi rispettando i vincoli di validità, né come riconoscere due genomi uguali: serve una specifica della codifica con esempi (issue #7, epica #4)"
 track: M
@@ -1877,3 +1879,59 @@ Adattati: `check-doc.mjs` (limite di «In breve» 1650; intestazione della tabel
 **Efficacia del protocollo in questo ciclo:** High. **Tendenza rispetto ai cicli precedenti:** stabile nella qualità (4, come 009-011), in peggioramento su durata e volume (documento e file del ciclo più lunghi a ogni ciclo di ricerca).
 
 **Prossimo step:** Step 12 — ARBITER
+
+## Step 12 — ARBITER: Decide
+
+**Agent:** claude-opus-5-5 (subagent, ruolo ARBITER) — 2026-12-17
+**Letti:** `CONSTITUTION.md`, `protocols/operational-cycle.md` (Step 10 close checklist, Step 12, risoluzione PENDING_HUMAN), skill `close-cycle`, tutto questo file (Step 1–11, giri successivi, i due blocchi `## Human Verification — 2026-12-17`), le chiusure dei cicli 010 (`a7010d6`) e 011 (`9e41c2c`) come modello. Nessun file letto sotto `/var/lib/consilium`.
+
+**Decision: DEFERRED**
+
+| AC | Esito | Evidenza |
+|---|---|---|
+| AC-01 Tabella dei geni | Soddisfatto | Documento 2.1–2.2: 15 geni (`ρ` al posto di `τ2`), meta-gene `σ` fuori dal conteggio; 18 → 16 → 15 del catalogo e genoma FSM (`genome.js` 13-36) spiegati |
+| AC-02 Lunghezza fissa | Soddisfatto | 2.3 e S4: nessun gene di presenza; peso nullo → `τ` irrilevante, `null` nella forma canonica |
+| AC-03 Vincoli | Soddisfatto | 3.1: V1–V6, Vw, Vb, Vs con strategia (nuova estrazione, Q10) e alternative |
+| AC-04 Operatori | Soddisfatto | 5.1–5.3: pseudocodice riscritto (Q9, Q10, L3–L10), 0 figli non validi su 100000 per operatore; confronto con Consilium; riverifica dello Scientist dopo la riscrittura |
+| AC-05 Simmetrie | Soddisfatto | Capitolo 6, S1–S6 con condizioni esatte; dimostrazioni e prove dello Step 9 e della riverifica |
+| AC-06 Forma canonica e hash | Soddisfatto | 7.1–7.4: memorie decodificate, esadecimale (Q11 a), SHA-256, solo hash esatto (Q3 a); limiti dichiarati; duplicati segnalati, non eliminati |
+| AC-07 Dipendenze da R4 | Soddisfatto | Capitolo 8 e 10.2 (sette punti a E2, E3, R4, R6) |
+| AC-08 Esempi | Soddisfatto | Capitoli 9 e 12 rifatti dopo le scelte; script in `swarmtrader-r3-work/` |
+| AC-09 Verifica indipendente | Soddisfatto, con nota | Tre verifiche dello Scientist in Python (circa 330 + 143 + 300 valori, 0 differenze deterministiche non spiegate). Il «ricalcolo indipendente» del Builder (`out/check-rho.md`) importava `verify/lib.py`: rettificato come controllo tra linguaggi. F1, F4, F7 dopo la quarta lettura controllati dai soli script del Builder, motivo scritto |
+| AC-10 Letture simulate | Soddisfatto | Quattro letture indipendenti, tutte 4/5; rilievi corretti o motivati nel file |
+| AC-11 Tracciabilità | Soddisfatto | Stato delle fonti, `[ipotesi]`, letture L1–L12 marcate e poi confermate |
+| AC-12 Leggibilità | Soddisfatto, con riserva sul volume | «In breve» 1649 parole (budget 1650); documento circa 23600 parole, circa tre ore di lettura |
+| AC-13 Scelta registrata | Soddisfatto | `## Human Verification — 2026-12-17` (Q1–Q11, Luca con Simone) e `## Human Verification — 2026-12-17 (letture L1–L12)` |
+| AC-14 Pubblicazione | **Parziale** | Intestazione, voce `genome-encoding` in `_data/docs.yml` (righe 17-19), 0 `{{`/`{%`, 32 recinti (pari), rimandi GFM 34/34, `last_verified: 2026-12-17` (questo step); build di Pages **PENDING_HUMAN** (NRC-H03) |
+| AC-15 Nessuna modifica fuori perimetro | Soddisfatto | `git diff --name-only c778d2e..5aebd54`: solo `.swhouse/` (ciclo, memoria, NRC), `_data/docs.yml`, il nuovo documento, una riga del catalogo; nessun file in `src/`, `tests/`, `scripts/`, `archimate/**`. File di stato condivisi aggiornati solo ora |
+| AC-16 Domande vicino all'argomento | Soddisfatto | «Scelta Qn» nelle sezioni d'origine e capitolo 11 |
+
+**Evidence assessment.** Confidence in solution: High per contenuto, numeri e scelte (tre verifiche da zero in un altro linguaggio, hash e testi canonici byte per byte, quattro letture 4/5, scelte dell'Owner registrate in due blocchi); Medium per la resa pubblicata, non provata (Jekyll non installato; ancore controllate con la regola GFM ricostruita, non sul renderer vero).
+
+**Rationale.** La ricerca ha prodotto ciò che l'issue #7 chiedeva: una specifica della codifica con geni, vincoli, operatori, simmetrie, forma canonica e hash, verificata in modo indipendente e scelta da Luca con Simone (Q1–Q11, letture L1–L12), che sblocca R4, E2 ed E3 lasciando dichiarati i sette punti di 10.2. I difetti trovati dopo lo Step 10 (problema di Q6 rovesciato, ancore non GFM, falsa indipendenza) sono corretti nel documento e ora registrati in memoria, insieme alla decisione sulla codifica. La voce `github-pages` dello Step 9 (sezione 7) resta PENDING_HUMAN: per il protocollo l'Arbiter non può emettere ACCEPTED e il ciclo resta DEFERRED, come i cicli 009, 010 e 011, finché la pagina pubblicata non è verificata da una persona. Nessuna decisione dell'Owner è riaperta; le proposte P1–P8 dello Step 11 restano proposte.
+
+**Target PENDING_HUMAN.** `github-pages`: pagina `/docs/architecture/genome-encoding/` dopo il merge su `main`, con NRC-H03 esteso al documento. Gli altri target (`local-static-ui`, `simulation-engine`, `data-snapshot`): SKIPPED_JUSTIFIED, il ciclo non tocca codice né dati.
+
+**Condizione per la rivalutazione.** Dopo il merge di `epic-genoma-non-fsm` su `main` (PR rivista da Simone, preceduta dall'anteprima ArchiMate con motivazione «nessun impatto», `.swhouse/policies/archimate-pr-preview.md`):
+1. `gh run list --workflow pages.yml --branch main --limit 1` → `completed success` per il commit di merge;
+2. `curl -s -o /dev/null -w '%{http_code}\n' https://chaoscorelab.github.io/SwarmTrader-core/docs/architecture/genome-encoding/` → `200`;
+3. `curl -s <stessa URL> | grep -c -E '\{\{|\{%'` → `0`; `| grep -c 'Codifica del genoma a punteggio lineare'` → almeno 2; `| grep -c '29ae884bca99df08a94d0a4b018d12f1577f65415d169ef216c4404c63440a0d'` → almeno 2 (hash di G1 integro in «In breve» e in 7.3);
+4. NRC-H03 a 1280 e 390 px: tabelle che scorrono nel riquadro, nessuno scorrimento orizzontale della pagina, blocco `<style>` non visibile come testo, voce di menu presente, blocchi di pseudocodice e di testo canonico interi, hash di G1 visibile in «In breve» e in 7.3, rimandi interni `](#…)` che arrivano alla loro intestazione.
+
+**Responsabile:** Owner (U422756); l'operatore Luca può registrare l'esito. **Riapertura:** appendere a `cycles/archive/cycle-012.md` il blocco `## Human Verification — [data]` (esecutore, target `github-pages` / NRC-H03, esito, note), come per il ciclo 011. Con esito VERIFIED lo stato diventa ACCEPTED, la riga del ciclo 012 in `metrics/summary.yaml` passa a ACCEPTED (`decided` +1, `deferred` −1) e l'issue #7 passa a Done (`.swhouse/policies/board-status.md`). Con esito FAILED si apre un ciclo Track S che cita `cycle-012` (protocollo, «PENDING_HUMAN resolution»).
+
+**Close checklist** (lo Step 10 non la conteneva; compilata qui, P7)
+- [x] `metrics/summary.yaml`: `total_cycles` 12, `decided` 11, `deferred` 1, riga del ciclo 012 (33 giorni, circa 30 di attesa delle scelte), `average_cycle_duration_days` ricalcolato (6.8, giorni di calendario inclusi da `opened` a `closed`; 4.4 senza il 012), `memory_entries` decisioni 10, patterns 9, errori 11, knowledge 10 (contati sulle cartelle), `last_updated` 2026-12-17
+- [x] Voci di memoria scritte o aggiornate (Step 10 e questo step): nuova `decisions/2026-12-17-genome-encoding-lin7.md` (Q1–Q11, L1–L12, sette punti di 10.2); aggiornate `decisions/2026-10-18-genome-form-linear-score.md` (codifica decisa), `decisions/2026-10-18-indicator-catalog-constraints.md` (riconteggio a 15), `knowledge/float-serialisation-node-python.md` (Q11 a scelta, Q3 a: chiave a 24 bit non usata), `patterns/clean-room-recomputation-other-language.md` (falsa indipendenza), `patterns/jekyll-stakeholder-docs.md` (regola delle ancore GFM)
+- [x] Fallimenti del ciclo in `memory/errors/`: `2026-11-15-summary-grew-past-reading-target`, `2026-11-15-implicit-choice-stated-as-fact` (Step 10); `2026-11-15-problem-statement-outside-chosen-domain` (Q6 rovesciato, prevenzione: esempi dentro gli intervalli e controllo di dominio) e `2026-11-15-anchor-check-wrong-slug-rule` (ancore, prevenzione: controllo sul renderer vero), scritte in questo step; ricorrenza in `2026-10-18-identity-claims-imprecise` (Step 10)
+- [x] Target di deployment: nessuno aggiunto o rimosso; validation matrix entro 10 cicli (`last_updated` 2026-10-03, cicli 009–012), nessuna modifica
+- [x] NRC-H03: già esteso a `genome-encoding.md` (Step 10); in questo step aggiunto il criterio dei rimandi interni con id GFM, `last_updated` 2026-12-17. Nessun bug segnalato da un umano: articolo 25 senza voci nuove
+- [x] **Documentazione:** `docs/MAP.md` con la riga di `architecture/genome-encoding.md` e `last_verified` 2026-12-17; `last_verified: 2026-12-17` nell'intestazione del documento (unica riga cambiata); `_data/docs.yml` già con la voce `genome-encoding`; decisione registrata in `memory/decisions/` (nessun ADR di prodotto: la codifica non è ancora implementata, E2); nessun comando o procedura nuovi in `operations/`
+- [x] `reputation/scores.yaml`: ciclo "012", score 4, `source: cycles/archive/cycle-012.md#step-11--evolution-master-evaluate-the-process` (ancora GFM dell'intestazione dello Step 11, controllata)
+
+**Controlli eseguiti (2026-12-17):** `npm test` 40/40; `npm run archimate:check` modello valido (33 elementi, 55 relazioni), file generati aggiornati; 0 `{{`/`{%` in `docs/MAP.md` e `docs/architecture/genome-encoding.md`; YAML di `_data/docs.yml`, `metrics/summary.yaml`, `reputation/scores.yaml` valido; tutti i `[[collegamenti]]` delle voci di memoria nuove o aggiornate risolvono a un file; ancora della fonte del punteggio risolta sull'intestazione dello Step 11 di `cycle-012.md`.
+
+**Board e PR (al COORDINATOR):** issue #7 resta **In progress** fino alla PR pronta, poi **In review**; **Done** solo dopo il blocco `## Human Verification` con esito VERIFIED. Anteprima ArchiMate e PR a cura del coordinatore; nessun commit in questo step.
+
+---
+*Cycle 012 closed by ARBITER — 2026-12-17 (DEFERRED)*

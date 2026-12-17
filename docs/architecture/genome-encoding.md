@@ -1,7 +1,7 @@
 ---
 title: "Codifica del genoma a punteggio lineare"
 layout: doc
-last_verified: 2026-11-14
+last_verified: 2026-12-17
 ---
 
 # Codifica del genoma a punteggio lineare
