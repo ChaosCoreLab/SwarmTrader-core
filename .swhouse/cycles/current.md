@@ -1542,3 +1542,115 @@ Letti solo ora `out/examples-fictitious.md` e le parti di `ref/examples-fictitio
 **Parole:** «In breve» da 2425 a 1498 parole; documento da 21857 a 21821 parole. `last_verified` invariato.
 
 **Prossimo passo:** verifica indipendente (SCIENTIST) e lettura simulata
+
+## Verifica indipendente della riscrittura (SCIENTIST)
+
+**Agent:** claude-opus-5-5 (subagent, ruolo SCIENTIST) — 2026-12-17
+**Oggetto:** `docs/architecture/genome-encoding.md` al commit `e602e42` (riscrittura secondo Q1-Q11), contro `swarmtrader-r3-work/reviews/risposte-luca-simone-2026-12-17.md` e la sezione «Human Verification — 2026-12-17».
+**Esito in apertura:** tutti gli hash, i geni, gli intervalli, gli esempi del capitolo 9, gli esempi Z13-Z15 e aggiornati del capitolo 12, i W_i e le tabelle di 3.2 sono riprodotti esattamente; le statistiche degli operatori sono coerenti con le mie su più semi. Nessun difetto Critico o Alto; 2 Medi, 7 Bassi. Q1-Q11 riportate senza alterazioni; una lettura dell'autore (ordine passo-geni) non è marcata.
+**Confidence:** High sui valori deterministici e sulla serie sintetica (riprodotta nei bit, vedi sotto); Medium-High sulle statistiche (generatore diverso, confronto per distribuzione e con valori analitici).
+
+### Metodo
+- Documento e file del ciclo invariati prima della verifica (`git status --short` vuoto). Il documento **non** è stato modificato; questa sezione è solo aggiunta in coda.
+- **Camera pulita:** non ho letto né eseguito `ref/*-rho.mjs` né `out/*-rho.md` prima di aver finito i miei calcoli; letti solo alla fine per il confronto (sezione «Confronto con le uscite del BUILDER»). Fonti: il documento (2.1, 3.1, 3.2, 5.1, 7.1-7.3, capitoli 9 e 12), il catalogo 5.5 (serie sintetica), il dataset inventato e lo snapshot ENI in sola lettura.
+- Script nuovi in `/home/luca/Workspace/swarmtrader-r3-work/verify/`, tutti `python3 -I` (Python 3.12.3) salvo due righe di Node mie: `lib_rho.py` (geni, decodificatore `τ2 = τ1 + ρ`, validità con V6, inizializzazione, incrocio con N, mutazione con passo log-normale e nuova estrazione, tutto dal pseudocodice di 5.1; riusa forma canonica, testo e hash del mio `lib.py`), `rho.py` → `rho.txt` (110 controlli puntuali), `examples12_rho.py` → `examples12_rho.txt` (35), `ops_rho.py` → `ops_rho.txt` (operatori, 3 semi × 100000, angolo), `xinit_rho.py` (valore analitico dell'incrocio tra genitori dall'inizializzazione), `scales_rho.py` + `scales8_rho.py` (q, W_i, W q, passi, 8 semi, correlazioni di Q7), `walk_rho.py` (passeggiata senza selezione), `expcmp_rho.py` + `forms_rho.js` (Node contro Python), `pairs_rho.py` (200 coppie per S2/S4), `links_rho.py` (rimandi GFM).
+- **Serie sintetica riprodotta nei bit.** Ho scritto mulberry32 e tre varianti di Box-Muller dal testo del catalogo 5.5; la variante che usa anche il secondo valore (seno) e la mediana come elemento `n/2` dei valori ordinati ridanno i 21 q della tabella di 3.2 a 4 cifre (21 su 21), quindi i W_i, le tabelle W q e le correlazioni di Q7 sono un confronto esatto, non statistico. La definizione della mediana (elemento superiore con un numero pari di valori) non è scritta nel documento.
+- Il pacchetto delle risposte è stato confrontato riga per riga con «In breve», 2.1, 3.1, 3.2, 4.2-4.3, 5.1-5.3, 7.1-7.4, 8, 9, 10, 11, 12 e glossario.
+
+### Valori ricalcolati e differenze
+In tutto circa **300 valori**: 145 controlli puntuali (`rho.py`, `examples12_rho.py`), 97 valori di scala e correlazione, circa 30 statistiche degli operatori, 28 rimandi. **Differenze deterministiche: 1** (F4); **statistiche:** tutte nel rumore, due a circa 2 deviazioni standard (sotto).
+
+| Gruppo | Ricalcolato | Esito |
+|---|---|---|
+| Decodificatore e V6 | `τ2 = τ1 + ρ`; ln 50 e ln 10 letterali = `math.log` (hex `400f4bd2b7ac1baf`, `40026bb1bbb55516`); ln 50 - ln 2 = 3,2189; veloce max 25,00 (rapporto 2) e 5,00 (rapporto 10); `τ2` min = ln 0,5 + ln 2 = 0 esatto; `τ1` d'angolo 3.2188758248682006 | uguali; con l'angolo sono ammessi 3 valori di `ρ`, non 1 (F4) |
+| `c` e avvio | `c`(ln 0,5) 0,6667, (ln 25) 0,0385, (ln 50) 0,0196, (ln 100) 0,0099; avvio al 5 % 3/29/77/**152**/302 barre; 152/21 = 7,2 mesi | uguali |
+| Passi con `σ` = 0,05 | 0,2303 su `τ` (fattore 1,259), 0,0805 su `ρ`, 0,20 su `b` (0,50 con [-5, 5]), 30 su `w1`; λ = 1/√15 = 0,2582, e^λ = 1,295; 0,05 e^±λ = 0,0647 / 0,0386 | uguali |
+| W_i e 3.2 | q 21/21, W = [300, 300, 19, 300, 36, 24, 22]; differenze +20, +20, -14, +15, -14, +4, -12 %; W q e passo 0,05 × 2W × q 42/42; 17,45 → 17,5 volte; 1,19-2,69 semi-ampiezze; 8 semi: W1-W2 da 270,7 a 315,7, W4 da 258,7 a 299,9, gli altri entro ±2, scarto max 13,8 % | uguali |
+| Correlazioni Q7 (3.1) | tabella 3 × 4 | 12/12 uguali |
+| Tabella dei geni (2.1) | intervalli, colonna G1, `c` dei limiti, `τ2` da 0 a ln 50, G1 valido | uguali |
+| Esempio 1 / «In breve» | ingressi e contributi del giorno 12, 20 punteggi, 11/5/4, `c` 0,09999999999999998, testo T1 e hash `29ae884b…`; passo 0,12 stesso hash | uguali |
+| Vettori e hash invariati | T1, T2, T3 (dai geni: `τ1 + ρ` = 0 esatto; T3 non valido per Vb e V1), G1, P2 (1,2 + 1,3 = 2,5 esatto), G5 (decide come G1), S4 `d5844680…`, K, H4 `ace0e266…`, G4 /h, ×2, ×3, Esempio 6 (T2 e `cc933c9c…`), 14 righe esadecimali | uguali |
+| Nuovi F e M | F dalla maschera: geni, `σ` 0.06324555320336758, somma 1,3, max delle quattro somme 2,5863, lenta 3,67 e 12,18, 11/4/5, diverso da G1 solo il giorno 11, `df9d8186…`; M: `σ` 0.06472981374732388, passi 38,84 / 0,2981 / 0,1042, `w1` 55.53515529935773, `τ1` 1.894275425241214, `ρ` 0,6437 → 0.8520893081548706, `τ5` -1,0962 → -0.649045904206869, somma 2,7464, `cd323e93…` | uguali, tutte le cifre |
+| Esempio 4, S2/S4 con hash sulle memorie decodificate | `w2` = 0 con `ρ` ln 4/ln 8 `8876c6aa…`; `w1` = 0 con (0, ln 4) e (ln 2, ln 2), `τ2` uguale nei bit, `9471f467…`; punteggi uguali nei bit su dataset inventato, serie sintetica riprodotta ed ENI; S2 della decodificata scambiata (`ρ` -1,3863) | uguali; 200 coppie mie a campione (`pairs_rho.py`): stesso hash 200/200, punteggi uguali nei bit 200/200 |
+| Passo diverso | G1 con 0,05 e 0,12; le 200 coppie hanno anche passi diversi | stesso hash |
+| Capitolo 12 | 12.4 (1,26/0,79; 11,33/7,15; 31,47/19,86), 12.5 (tabella e conteggi, passo 0,20), 12.6 (tabella 10 × 4, Z3 -0,73/-1,48/-2,37, vendite 0/5/7), 12.7, 12.8 (tabella Z13-Z14, 0,25^21 = 2,3e-13, passo 0,0400), Z15 (20,09; 2,40; 48,18; 0,9555; 3,9555; 2,8849; 0,8911; 17,90; 43,64), 12.11-12.13 (`c832e10c`, `3df6fe2d`, `bc2bf9cb`, `43e38ecc`, `585d9386`, `ee3f420e…`) | uguali; giorno del minimo di Z3 (F6) |
+| 12.9 (statistico) | analitico: prima estrazione fuori 31,33 %, 1,456 estrazioni, 2,26 % entro 0,01, spostamento 0,1487; 4 semi miei: 31,31-31,58 %, 1,456-1,461, max 10-11, 0 sul bordo, 2,19-2,29 %, 0,1484-0,1494 | doc 31,44 / 1,456 / 10 / 0,00 / 2,27 / 0,1485: nel rumore |
+| 1.4 | `c` Node contro Python sull'intervallo scelto: 7,2 % (14418/200000, al più 2 ultime cifre); somme `τ1 + ρ`: 0 su 200000 | uguali; il 39,4 % è dell'intervallo della proposta iniziale (F7) |
+| Rapporto decodificato (3.1) | 1000000 coppie come nel testo: 0 sotto ln 2; ricerca mirata su `τ1` piccoli: 7919 su 1000000 sotto ln 2, es. `τ1` = 0.0019988616974093154 | F5 |
+| Rimandi | 28 rimandi `](#…)`, 17 distinti, regola GFM con cifre iniziali tenute | 28/28 risolti |
+
+**Statistiche degli operatori (5.2), generatore di Python, semi 4712, 1, 2** (documento tra parentesi):
+
+| Misura | Mio (3 semi) | Analitico | Documento |
+|---|---|---|---|
+| inizializzazione: invalidi; nuove estrazioni della coppia per V6 | 0; 48111 / 47984 / 48223 | 0,48205 per genoma → 48205 | 0; 47895 |
+| inizializzazione: **genomi** con almeno una nuova estrazione | 32494 / 32290 / 32621 | E[ρ]/ln 100 = 0,32526 → 32526 | «47895 genomi» (F1) |
+| `τ1` massimo su 100000 | 3,2042 / 3,2088 / 3,2124 | < 3,2189 | 3,2112 |
+| incrocio: invalidi; primo tentativo non valido; tentativi rifiutati; ricadute | 0; 9532-9675; 12702-12891; 0 | - | 0; 9674; 12874; 0 |
+| incrocio tra genitori dall'inizializzazione | 3822 / 3737 / 3716 | 3744 ± 61 | 3623 (circa -2,0 deviazioni standard) |
+| mutazione pm = 1/15: invalidi; ai bordi; del passo; V6 | 0; 56317-56738; 49698-50224; 5123-5403 | passo: circa 50000 | 0; 56044; 50405; 5405 |
+| mutazione pm = 1: invalidi; ai bordi; del passo; V6 | 0; 796526-803338; 49132-50464; 39016-39456 | - | 0; 801480; 49444; 39340 |
+| estrazioni max per gene; giri V6 max | 16-22; 12-27 | - | 20; 15 |
+| valori mutati fermi sul bordo | 0 | - | 0 |
+| passeggiata senza selezione, passo fisso 0,2303: sul bordo; 5 % vicino ai bordi | 0,00 %; 3,13-3,59 % | - | 0,00 %; 3,81 % e 3,52 % (3,81 a circa 2 deviazioni standard) |
+| passo senza selezione, 2000 mutazioni: mediana; < 0,01; > 0,1 | 0,0317-0,0326; 16,83-16,86 %; 17,05-17,69 % | log-uniforme: 0,0316; 18,8 %; 18,8 % | 0,0320; 16,65 %; 16,90 % |
+
+Le due deviazioni a circa 2 deviazioni standard (3623; 3,81 %) non cambiano nessuna conclusione e non richiedono correzioni.
+
+### La lettura 4 (coppia `τ1`, `ρ` per V6) e le altre letture dell'autore
+- **L'affermazione è corretta.** Dal genitore d'angolo (`ρ` = ln 2, `τ1` = 3.2188758248682006) con solo `ρ` mutato, estraendo di nuovo solo `ρ`: 0 successi su 100000. I valori di `ρ` ammessi sono ln 2 e i due numeri binari successivi (larghezza 2,2e-16), quindi un'estrazione gaussiana con passo 0,0805 riesce con probabilità circa 2e-15: in pratica il ciclo non termina. Se invece è mutato solo `τ1`, estrarre di nuovo solo `τ1` termina; il problema nasce solo quando il gene mutato è `ρ` e `τ1` è sull'angolo.
+- **Con la coppia termina sempre, con legge geometrica.** Dall'angolo la probabilità di successo per giro è 0,3935 (Monte Carlo, 200000 giri) e quasi non dipende da `σ`, perché i due passi scalano insieme; giri medi 2,54 (BUILDER: 25253 / 10000 = 2,53); max 12-20 nelle mie prove con `σ` 0,005 / 0,05 / 0,2 e pm 1/15 o 1. Il massimo 24 del BUILDER è nella coda (probabilità di almeno un caso ≥ 24 su 10000 circa 10 %): plausibile. Da un genitore valido qualsiasi la regione ammessa intorno al genitore ha probabilità positiva, quindi la terminazione è quasi certa ovunque.
+- **Coerenza con Q10.** Q10 dice che la stessa regola (nuova estrazione finché rientra) vale per `τ1 + ρ ≤` limite alto, e non dice quali geni estrarre. Estrarre di nuovo la coppia è ancora una nuova estrazione dal valore del genitore, quindi coerente nel tipo; estende la mutazione a `τ1` anche quando non era stato scelto (pm < 1), e il documento lo dice («anche quello dei due che non era stato scelto»). È un'estensione dichiarata, non un'alterazione: va confermata dall'Owner.
+- **Lettura 1** (schema `lin7-a1-v1` invariato): solida, anzi necessaria per «vettori di prova invariati» di Q7; marcata in 7.2.
+- **Lettura 2** (copia del primo genitore, con il suo passo): solida e quasi irrilevante: in ogni tentativo `τ1` e `ρ` vengono dallo stesso genitore valido con probabilità ≥ 1/2, quindi la ricaduta ha probabilità ≤ 2^-21 = 4,8e-7 con N = 20 (0 su 100000 in prova). Il passo del genitore copiato contraddice però alla lettera «passo del figlio = media geometrica» di Q9 (F3).
+- **Lettura 3** (passo fuori dai limiti estratto di nuovo): solida, marcata in 3.1 (riga Vs) e 5.1.
+- **Lettura 5** (prima il passo, poi i geni): solida, è l'ordine delle strategie evolutive [2]; **non è marcata** in nessun punto del documento (F2).
+- **Lettura 6** (λ e gli altri valori del passo `[ipotesi]`): marcata in «In breve», 2.1, 4.3, 5.1, 12.4, 12.5, 12.8, 12.9 e capitolo 10.
+
+### Fedeltà alle scelte Q1-Q11
+| Domanda | Risposta | Documento | Esito |
+|---|---|---|---|
+| Q5 | (a) `b ± 1`, 15 geni; nuovo schema se R4 ha termini assoluti | «In breve», 4.2, 11 | fedele |
+| Q6 | (a) `τ` = ln(età media) | «In breve», 4.3, 11 | fedele |
+| Q1 | (a) con `b` in [-2, 2]; passo 0,2 invece di 0,5 | 2.1, 3.2, 11, 12.5 | fedele |
+| Q7 | `ρ` in [ln 2, ln 10] al posto di `τ2`; `τ2 = τ1 + ρ`; niente scambio; hash sulle memorie decodificate; `τ1 + ρ ≤` limite | 2.1, 3.1 (V2, V6), 4.3, 7.1, 11, 12.6 | fedele |
+| Q8 | età media 0,5-50 per tutti; provvisorio fino all'avvio di R6, prima di E3; W_i ricalcolati; `b` come Q1 | 2.1, 3.2, 10, 11, 12.7 | fedele; il documento dice anche che le differenze dei W_i (-14 % / +20 %) sono più grandi delle «piccole differenze» attese: corretto e verificato |
+| Q9 | (b) gene per gene, controllo, al più N nuove estrazioni, poi copia di un genitore; passo = media geometrica; misura in E3 | «In breve», 5.1, 5.3, 11, 12.8 | fedele; «primo genitore» è lettura (F2, F3) |
+| Q10 | gaussiana; **nuova estrazione** anche per V6 (confermata da Luca il 2026-12-17, troncamento scartato); passo meta-gene log-normale con min e max, salvato, fuori dall'hash | «In breve», 3.1, 5.1, 5.3 (righe 418, 430), 7.4, 11 (riga 804, troncamento «scartato» riga 808), 12.9, glossario | fedele; riflessione e troncamento compaiono solo come proposta iniziale o non scelti |
+| Q2 | (a) costanti provvisorie fino a R4 (R5 per la quota); fase senza stop loss e take profit; regolazione a posteriori | 2.2, 8, 11, 12.10 | fedele |
+| Q3 | (a) solo hash esatto | 7.4, 11, 12.11 | fedele |
+| Q4 | (a) nessuna impronta; nota per E3 | 7.4, 11, 12.12 | fedele |
+| Q11 | (a) esadecimale | 7.2, 11, 12.13 | fedele |
+
+Nessuna decisione alterata, tolta o estesa; le estensioni (letture 2-5) sono dell'autore e vanno solo marcate meglio (F2, F3). Alcuni «motivi» non vengono dalle risposte (F9).
+
+### Coerenza
+- **Resti della proposta iniziale:** riflessione, incrocio per blocchi, scambio, limite 100, `b` in [-5, 5], 302 barre e i W_i vecchi (250, 250, 22, 260, 42, 23, 25) compaiono solo come «proposta iniziale», «non scelta» o nel confronto delle tabelle (righe 229-230, 234, 256, 270-279, 410-419, 424, 791, 796, 801, 805, 935, 947, 967, 980, glossario). Nessuno è presentato come scelta.
+- **`[ipotesi]`:** λ, N, `σ0` e i limiti di `σ` sono marcati dove compaiono come valori (In breve riga 50, 2.1 riga 204, 4.3, 5.1 riga 378, 12.4, 12.5, 12.8, 12.9, capitolo 10). L'Esempio 3 usa 0,2582 senza marca, ma dichiara le estrazioni scelte a mano: accettabile.
+- **Rimandi:** 28/28 risolti (regola GFM, cifre iniziali tenute); i 4 rimandi esterni `../genome-…/` puntano a file presenti.
+
+### Difetti
+| ID | Grado | Dove | Difetto | Correzione proposta |
+|---|---|---|---|---|
+| F1 | Medio | 5.2, riga 406 | «L'inizializzazione ripete `τ1` e `ρ` in 47895 genomi su 100000»: 47895 è il numero di **nuove estrazioni** della coppia (così anche il blocco di riga 395-396 e `out/check-ops-rho.md`); i genomi con almeno una nuova estrazione sono circa 32500 (analitico E[ρ]/ln 100 = 0,3253; miei 32290-32621) | «ripete `τ1` e `ρ` in circa 32500 genomi su 100000 (47895 nuove estrazioni in tutto)» |
+| F2 | Medio | «In breve» righe 48-49; 3.1 riga 233; 5.1 righe 343, 365-375, 380; 5.2 righe 389-390; 10 riga 767; 12.9 riga 978 | La lettura 5 (prima il passo, poi i geni) non è marcata in nessun punto e manca dall'elenco di 5.1, che dice «Tre punti»; il capitolo 10 parla di «tre letture di 5.1» e omette anche la lettura 1 (7.2). Le letture 2 (primo genitore) e 4 (coppia per V6) compaiono senza marca in «In breve» e nella riga V6 di 3.1, dove il lettore le prende per scelte | Aggiungere a 5.1 la lettura «ordine: prima il passo, poi i geni» con `[lettura dell'autore]`; marcare con `[lettura dell'autore]` «poi si copia il primo genitore» e «si estrae di nuovo la coppia» in «In breve» e nella riga V6 di 3.1; nel capitolo 10 elencare le cinque letture (1 in 7.2, 2-5 in 5.1) |
+| F3 | Basso | 5.1 riga 382 (lettura 2); «In breve» riga 48 | Copiando il primo genitore «con il suo passo», il figlio non ha il passo «media geometrica dei genitori» che Q9 dà per il figlio. Effetto pratico nullo (ricaduta ≤ 4,8e-7) | Dirlo nella lettura e farlo confermare all'Owner, oppure dare alla copia il passo media geometrica |
+| F4 | Basso | 5.1 riga 384 | «l'unico valore ammesso è `ρ` = ln 2 esatto»: con `τ1` = 3.2188758248682006 sono ammessi ln 2 e i due numeri binari successivi (fino a 0.6931471805599455) | «sono ammessi solo ln 2 e due numeri binari successivi (larghezza 2e-16): un'estrazione gaussiana li colpisce con probabilità circa 2e-15» |
+| F5 | Basso | 3.1 riga 241 | «`τ2 - τ1` non è mai sotto ln 2» vale sul campione uniforme, non in generale: con `τ1` = 0.0019988616974093154 e `ρ` = ln 2, `(τ1 + ρ) - τ1` = 0.6931471805599452 < ln 2 (7919 casi su 1000000 `τ1` piccoli). Nessun effetto su decisioni e hash, che usano solo `τ2` | «su 1000000 coppie uniformi mai; con `τ1` vicino a 0 può essere sotto di un'ultima cifra (es. …); il decodificatore usa solo `τ2`, quindi non conta» |
+| F6 | Basso | 12.6 riga 920 | «-0,73 con rapporto 2, -1,48 con 4 e -2,37 con 10 (giorno 6)»: il giorno 6 vale solo per il rapporto 10; per 2 e 4 il minimo è il giorno 5 (lo dice anche `out/examples-fictitious-rho.md`) | «(giorno 5 con rapporto 2 e 4, giorno 6 con 10)» |
+| F7 | Basso | 1.4 riga 147 | «nel 39,4 % dei `τ` dell'intervallo»: dopo la riscrittura «l'intervallo» è quello scelto, ma 39,4 % è misurato sull'intervallo della proposta iniziale; sull'intervallo scelto la forma stabile differisce da `1/(1 + e^τ)` nel 37,8 % (le due scritture applicate a tutti i `τ` nel 42,8 %) | «dell'intervallo della proposta iniziale (37,8 % su quello scelto)» |
+| F8 | Basso | 12.9 righe 971 e 977 | La prova del bordo e Z15 usano il passo 0,05 non mutato, mentre il pseudocodice muta prima il passo; il punto successivo dice «Prima dei geni cambia il passo» | Dire «con il passo rimasto 0,05 (`z` = 0 sul passo)» |
+| F9 | Basso | «In breve» tabella righe 82, 84, 86; 11 riga 804 | Il motivo di Q10 «nessun valore fermo sul bordo, un passo che l'evoluzione regola da sola» non è nelle risposte (che danno solo «direzione casuale»), e il capitolo 11 lo presenta come «il motivo dato nelle risposte»; per Q3 e Q11 il capitolo 11 dichiara «nessuno aggiunto nelle risposte», «In breve» no | Marcare questi motivi come dell'autore o della proposta, in «In breve» e nel capitolo 11 |
+
+**Osservazioni (nessuna correzione al documento):**
+- Il «ricalcolo indipendente in Python» del BUILDER (`out/check-rho.md`, «9 su 9») importa il mio `verify/lib.py`: è un controllo tra linguaggi, non un ricalcolo indipendente. L'indipendenza la dà questa verifica, che non usa codice del BUILDER.
+- La serie sintetica è riproducibile nei bit da Python (sopra); il documento potrebbe dire quale variante di Box-Muller e quale mediana usa, per chi rifà i W_i in E2/E3.
+- Le due statistiche a circa 2 deviazioni standard (3623; 3,81 %) sono nel rumore accettabile.
+
+### Confronto con le uscite del BUILDER (lette solo alla fine)
+Letti `out/check-ops-rho.md`, `check-q7-rho.md`, `scales-rho.md`, `examples-rho.md`, `examples-fictitious-rho.md`, `check-rho.md`; non ho letto il codice `ref/*-rho.mjs`. Tutti i 13 hash del documento sono nelle mie uscite e uguali (11 anche in quelle del BUILDER -rho; H4 ed `ee3f420e…` vengono da uscite precedenti). q, W_i, W q, passi, 8 semi (271-316, 259-300, scarto 14 %), avvii e correlazioni di Q7: identici. Statistiche degli operatori: differenze solo di generatore, tutte nel rumore. Due conferme dei difetti: `check-ops-rho.md` scrive «nuove estrazioni di tau1 e rho per V6 47895» (F1) e `examples-fictitious-rho.md` dà il giorno 5 per i rapporti 2 e 4 (F6). La passeggiata senza selezione del BUILDER usa un passo fisso 0,2303 e quella del passo 2000 mutazioni per genoma: la mia variante con passo fisso dà 3,13-3,59 % (sopra).
+
+### Verdetto
+**ACCETTATA CON CORREZIONI MINORI.** La riscrittura specifica fedelmente le undici scelte; tutti i numeri deterministici sono riprodotti (1 imprecisione di formulazione, F4) e le statistiche sono coerenti. Prima dello Step 11 correggere F1 e F2 (Medi); F3-F9 sono Bassi e si possono correggere nello stesso passaggio. Da portare all'Owner come conferma: lettura 4 (estrazione della coppia anche di un gene non scelto) e lettura 2 con il passo del genitore copiato (F3).
+
+**Prossimo passo:** correzioni F1-F9 (BUILDER), poi lettura simulata e Step 11 — EVOLUTION MASTER
