@@ -1767,3 +1767,113 @@ Adattati: `check-doc.mjs` (limite di «In breve» 1650; intestazione della tabel
 - controlli: check-doc 20/20, check-examples-fictitious 11/11, check-rho 29/29; «In breve» 1649 parole.
 
 **Prossimo step:** Step 11 — EVOLUTION MASTER
+
+## Step 11 — EVOLUTION MASTER: Evaluate the Process
+
+**Agent:** claude-opus-5-5 (subagent, ruolo EVOLUTION_MASTER) — 2026-12-17
+**Confidence:** Medium-High — letti per intero gli Step 1–10, i giri successivi e i due blocchi `## Human Verification`; `metrics/summary.yaml`, `reputation/scores.yaml`, `protocols/reputation.md` (voto per intervento sospeso, metrica attiva: Cycle Quality Score), `protocols/session.md` (un passo per sessione), gli Step 11 dei cicli 010 e 011 come modello; `git log` del ciclo (20 commit dal 2026-11-14 al 2026-12-17). I costi dei sub-agent non sono misurati (nessun conteggio di token o di tempo nel file del ciclo): il giudizio sui costi è qualitativo.
+**File toccati da questo step:** solo questo file, in coda. `reputation/scores.yaml` e `metrics/summary.yaml` si aggiornano allo Step 12, all'archiviazione, come nei cicli 010 e 011.
+
+**Cycle quality score: 4.** La catena ha cambiato direzione più volte con prove, non con opinioni: l'Explorer ha proposto le soglie come centro e semi-ampiezza (Alt. 1), che il Critic ha reso la proposta e l'Owner ha scelto (Q5 a); il Critic ha smontato tre affermazioni dell'Explorer (M7, M11, M12) e ha imposto la serializzazione esadecimale (H1), poi scelta (Q11 a); lo Scientist, in tre verifiche da zero in Python, ha riprodotto circa 770 valori e tutti gli hash e ha trovato i difetti che contavano (D1-D3, E1-E2, F1-F2), compresa una verifica «indipendente» che non lo era. Le risposte di Luca e Simone sono andate oltre le opzioni (gene `ρ`, passo auto-adattivo, nuova estrazione), segno che il documento permetteva di ragionare e non solo di scegliere. Non 5: un'affermazione rovesciata (problema di Q6) è passata indenne da Step 3 a Step 10, due verifiche e due letture; i rimandi interni erano rotti sul sito per un controllo scritto con la regola sbagliata; le scelte rimandate tutte alla fine hanno costretto a riscrivere quattro capitoli già verificati e letti; il documento è passato da 10.777 a 23.629 parole; il ciclo è durato 33 giorni contro una media di 1,8, con 3 giorni di lavoro; tutti i ruoli girano nello stesso modello.
+
+### Valutazione del processo
+
+| Step / giro | Efficacia | Osservazione |
+|---|---|---|
+| 1 Coordinator | Alta | Perimetro, lezioni dei cicli 010-011 e cartella persistente fissati subito; due domande poste allo Step 1 e risolte lo stesso giorno, poi vincoli di AC. |
+| 2 Product Owner | Alta | 16 AC con profilo del lettore e due letture simulate già previste (lezione 010 applicata). Mancava un budget di parole per il documento intero, non solo per il riassunto (voce `errors/2026-11-15-summary-grew-past-reading-target`). |
+| 3 Architect | Alta | Fatti del codice riletti (conteggio FSM, citazioni di Consilium), riconteggio dei geni, approcci A/B/C. Ha introdotto l'esempio del passo da `c` = 0,99, fuori dall'intervallo poi scelto per V1: origine del problema di Q6 rovesciato. Errore R4-3 trovato dal Critic. |
+| 4 Explorer | Alta | Cinque alternative non banali; Alt. 1 è diventata la codifica scelta, Alt. 4 e 5 hanno dato la distinzione validità/convenzione. Tre affermazioni algebriche errate (C8, Sfida 1, Sfida 5), dichiarate «da verificare» e verificate dal passo dopo: il meccanismo ha funzionato. |
+| 5 Critic (con i casi limite al posto del Destroyer) | Molto alta | Lo step che ha cambiato di più: M7 (la quantizzazione non serve a riconoscere equivalenti esatti), M11-M12 (O1), H1 (hash identico tra linguaggi), F-code-4 letto sugli schemi reali. L'omissione del Destroyer è stata coperta, non persa. |
+| 7 Builder | Medio-alta | Documento, 15 script, `check-doc.mjs` con 11-20 controlli e Self-Test completo. Due difetti di strumento passati: regola delle ancore non GFM; controllo delle tabelle che accettava una tabella troncata (E1). |
+| 8 Optimizer | Media | «In breve» da 1.009 a 2.705 parole, documento +46 %; la propria lettura «da Luca» non conta come indipendente (dichiarato correttamente). |
+| 9 Scientist (tre giri) | Molto alta | Camera pulita rispettata tre volte, confronto con `out/` solo alla fine; circa 330 + 143 + 300 valori, 0 differenze deterministiche non spiegate; ha segnalato che il «ricalcolo indipendente» del Builder importava il suo `verify/lib.py`. |
+| Letture simulate (quattro, tutte 4/5) | Alta, rendimento decrescente | La 2 ha trovato la scelta implicita di Q6 (L2.6); la 3 ha trovato, insieme allo Scientist, il problema di Q6 rovesciato (R3.1); la 4 ha fatto emergere le letture non marcate (R4.1), da cui L1-L12. Tutte 4/5: la soglia non discrimina più, i rilievi sì. |
+| 10 Librarian | Media | Voci buone, ma eseguito prima delle scelte dell'Owner (sequenza decisa dall'operatore): oggi `decisions/2026-10-18-genome-form-linear-score` dice «encoding not decided» e `knowledge/float-serialisation-node-python` dice Q3 e Q11 aperte; le lezioni dopo lo Step 10 (Q6 rovesciato, ancore, falsa indipendenza, riscrittura) non sono in memoria. |
+| Owner (Luca con Simone) | Alta sul merito, costosa sui tempi | Risposte motivate e concordate nei commenti su una pagina condivisa; criterio generale scritto («partire semplice»). Tutte le scelte alla fine (dal 2026-11-15 al 2026-12-09 nessuna attività), quattro difformi dalla proposta (Q7-Q10): riscrittura di «In breve», 2.1, 3.1, 3.2, 5.1, 5.2, 7.1, 9, 12, nuova verifica, quarta lettura, poi 12 letture dell'autore da confermare. |
+
+### Esperimento «una sessione per step = un sub-agent nuovo» (locale, non adottato)
+
+`protocols/session.md` chiede «One step per session». In questo ciclo ogni step e ogni giro (circa 20 sub-agent: Step 2-5, 7-10, quattro lettori, tre verifiche, cinque giri di correzione o riscrittura) è partito da un sub-agent nuovo lanciato da un'unica sessione di coordinamento, con `current.md` come sola fonte di stato.
+- **Indipendenza: buona per contesto e compito, non per modello, non garantita dagli strumenti.** Il Critic ha trovato errori negli Step 3-4 che una sessione unica avrebbe probabilmente ereditato; lo Scientist ha lavorato in camera pulita tre volte; i lettori non avevano i rapporti precedenti. Ma la separazione è solo per istruzione: la cartella di lavoro è condivisa e il Builder ha importato `verify/lib.py` dello Scientist chiamandolo «ricalcolo indipendente» (rettificato nella sezione «Correzioni dopo la verifica della riscrittura»). Stesso modello per tutti: l'indipendenza è di compito, non di mente (`patterns/independent-verification-chain-research`).
+- **Qualità: buona.** Ogni sezione è autosufficiente (letti, assunzioni, verifiche eseguite), quindi il file del ciclo è ricostruibile senza la conversazione; la sessione di coordinamento ha tenuto la continuità con l'operatore (sequenza dei giri, conferme). Effetto collaterale: ogni sub-agent riscrive il proprio contesto, e il file del ciclo è arrivato a 1.769 righe (ciclo 011: 1.674, ciclo 010: 1.057).
+- **Costi: non misurati, probabilmente alti.** Ogni sub-agent rilegge il file del ciclo (oltre 1.700 righe alla fine) e il documento (circa 23.600 parole): il costo di lettura cresce con il ciclo. Nessun dato di token o durata è stato registrato, quindi l'esperimento non si può confrontare con una sessione unica.
+- **Giudizio:** ha funzionato per indipendenza e tracciabilità; resta un esperimento locale (memoria dell'operatore), non adottato. Per adottarlo servono una decisione di Luca e una proposta Article 11 su `session.md`, con i costi misurati (proposta P6).
+
+### Colli di bottiglia e copertura
+
+1. **Attesa delle scelte.** Ciclo aperto il 2026-11-14, lavoro concluso il 2026-11-15, risposte tra il 9 e il 17 dicembre: 33 giorni contro 1,8 di media (`metrics/summary.yaml`). Nel ciclo 011 le risposte arrivavano una alla volta, in minuti, dai commenti; qui undici domande insieme, alla fine, per scelta dichiarata dell'operatore (Step 7, Assunzioni).
+2. **Lavoro rifatto dopo le scelte difformi.** Il terzo giro (esempi per ogni opzione, verifica, lettura 3, correzioni) ha illustrato anche le opzioni di Q7-Q10 che poi non sono state scelte nella forma proposta; dopo le risposte, riscrittura di nove parti, nuova verifica e quarta lettura. Il costo è il prezzo di rimandare; il beneficio è che le risposte sono state informate dagli esempi (12.x), e lo si vede nella qualità delle varianti di Luca e Simone.
+3. **Un difetto di premessa non coperto da nessuno step.** Il problema di Q6 («il passo su `c` cambia molto una memoria corta e poco una lunga») vale solo fuori dall'intervallo di V1 (`c` = 0,99); dentro vale il contrario. Il Critic (M16) e lo Scientist hanno verificato l'**aritmetica** dell'esempio, non che il punto di partenza fosse nel dominio scelto. L'hanno trovato gli esempi su dati inventati **dentro** gli intervalli (giro 3), cioè un controllo di dominio, non di calcolo.
+4. **Controlli che condividono l'assunzione dell'autore.** `check-doc.mjs` ricostruiva le ancore con la regola di kramdown senza GFM: i controlli passavano e due rimandi (13 occorrenze) erano rotti sul sito, trovati solo confrontando con gli id della pagina pubblicata del catalogo. Stessa famiglia: il controllo delle tabelle che accettava la tabella troncata di 12.4 (E1). Un terzo slug esiste nella pagina condivisa (`swarmtrader-r3-work/artifact/build.py`, Python-Markdown con `slugify` proprio): oggi coerente, ma è una terza implementazione della stessa regola.
+5. **Volume.** Documento 10.777 → 23.629 parole; «In breve» 1.009 → 3.381 → 1.649 (sotto il budget di 1.650 dopo la riscrittura). Il percorso di lettura dichiara circa tre ore; Luca ha scelto leggendo, insieme a Simone, sulla pagina condivisa.
+6. **Correzioni finali verificate solo dall'autore.** F1-F9 e R4.1-R4.16 sono stati controllati da script del Builder (`ref/check-fixes-rho.mjs`); tre numeri nuovi (F1 32401, F4 circa 3,3e-15, F7 38,4 %) differiscono da quelli proposti dalla verifica per campione o generatore, con motivo scritto. Nessuna quinta lettura, coerente con `two-round-independent-simulated-reading` punto 5.
+
+### Uso della memoria
+
+- **Memoria usata: sì.** Step 1 elenca le lezioni dei cicli 010-011 e le applica: profilo del lettore, due letture con soglia fissata prima, verifica in un altro linguaggio, cartella persistente (nessuna perdita di script come nel ciclo 010), orientamento di `c` verificato sul codice, affermazioni di identità precise (`errors/2026-10-18-identity-claims-imprecise`: ricorrenza in D1-D3, registrata).
+- **Proposte del ciclo 011 applicate:** interazioni tra domande dichiarate (Q5 con R4-2, Q6 con Q10 dopo L2.6); versione del modello dei sub-agent detta prima del lancio (memoria dell'operatore); nessuna lettura simulata fatta dall'autore contata come indipendente.
+- **Occasione mancata:** il pattern `jekyll-stakeholder-docs` era citato, ma non diceva che kramdown sul sito usa l'input GFM: la regola delle ancore va aggiunta lì (Step 12).
+
+### Nomine (solo traccia: il voto per intervento è sospeso, `protocols/reputation.md`)
+
+| Ruolo | Step | Intervento | Proposto per il punteggio |
+|---|---|---|---|
+| CRITIC | 5 | M7, M11, M12 → O1; H1 → testo esadecimale (scelto, Q11 a); schemi reali del database (F-code-4) | no (sospeso) |
+| EXPLORER | 4 | Alt. 1, centro e semi-ampiezza: 15 geni, scelta come Q5 a | no (sospeso) |
+| SCIENTIST | 9 e giri successivi | D1-D3, E1-E2 (Q6 rovesciato), F1-F2; segnalazione della falsa indipendenza | no (sospeso) |
+| Lettori simulati 2-4 | AC-10 | L2.6 (scelta implicita in Q6), R3.1, R4.1 (letture non marcate → L1-L12) | no (sospeso) |
+| BUILDER / OPTIMIZER | 7, giro 3 | Esempi su dati inventati (capitolo 12) e correzione delle ancore GFM | no (sospeso) |
+
+### Proposte di miglioramento (tutte **PROPOSTE**, nessuna adottata)
+
+| ID | Proposta | Livello e percorso | Stato |
+|---|---|---|---|
+| P1 | Nei cicli di ricerca con molte scelte, un **punto di controllo dell'Owner dopo lo Step 5** sulle scelte strutturali (qui Q5-Q7), oppure la dichiarazione esplicita «decido alla fine», con il costo atteso (riscrittura delle parti difformi) scritto nello Step 1. | `operational-cycle.md`, Step 1 o 5: Article 11 | Proposta |
+| P2 | **Esempi su dati inventati dentro gli intervalli scelti nello Step 7**, non in un giro successivo; ogni esempio numerico dichiara il suo dominio e un controllo verifica che stia dentro i vincoli (V1-V6). Avrebbe fatto emergere Q6 rovesciato allo Step 7. | Pattern `independent-verification-chain-research` (Librarian, nessun cambio di protocollo); eventuale riga nello Step 7: Article 11 | Proposta |
+| P3 | **Regole di resa controllate sul renderer vero**: ancore e tabelle confrontate con la pagina generata (Jekyll in CI sul branch, come già fa l'anteprima ArchiMate, o la pagina pubblicata), non con una regola reimplementata; la pagina condivisa (`artifact/build.py`) usa lo stesso controllo. | Istanza (workflow e `patterns/jekyll-stakeholder-docs`), nessun cambio costituzionale | Proposta |
+| P4 | **Indipendenza imposta, non solo dichiarata**: l'autore non importa codice di `verify/`; la differenza tra «controllo tra linguaggi» e «ricalcolo indipendente» è scritta nel pattern; il verificatore segnala ogni import incrociato. | Pattern `clean-room-recomputation-other-language` (Librarian) | Proposta |
+| P5 | **Dopo scelte dell'Owner difformi dalla proposta**, sequenza nominata «riscrittura → elenco delle letture dell'autore → verifica → una lettura → conferma delle letture», con l'elenco delle letture prodotto dal Builder già alla riscrittura (qui è nato solo dopo F2 e R4.1). | `operational-cycle.md` (dopo `## Human Verification`): Article 11 | Proposta |
+| P6 | **Sub-agent per step**: resta esperimento locale. Se Luca lo vuole adottare: misurare token e durata di ogni sub-agent (una riga per sezione) per due cicli, poi proposta Article 11 che chiarisca in `session.md` che «sessione separata» può essere un sub-agent nuovo lanciato da una sessione di coordinamento. | `session.md`: Article 11, decisione di Luca | **Esperimento locale, non adottato** |
+| P7 | **Librarian dopo la decisione**: nei cicli in cui la scelta dell'Owner arriva dopo lo Step 10, una ripresa del Librarian prima dello Step 12 (o un compito esplicito dello Step 12) per le voci rese obsolete dalla scelta e per le lezioni dei giri successivi. | `operational-cycle.md`, Step 10/12: Article 11 | Proposta; per questo ciclo il compito passa allo Step 12 (sotto) |
+| P8 | **Soglia delle letture simulate**: quattro letture su quattro a 4/5 indicano che la soglia ≥ 4/5 non discrimina più; tenere il voto ma decidere sul numero e sulla gravità dei rilievi (ad esempio nessun rilievo grave aperto). | Pattern `two-round-independent-simulated-reading` (Librarian) | Proposta |
+
+### Input per lo Step 12 (ARBITER)
+
+**Vincolo di decisione.** La voce `github-pages` dello Step 9 (sezione 7) è **PENDING_HUMAN**: per il protocollo l'Arbiter deve emettere **DEFERRED**, non ACCEPTED. Condizione da nominare: dopo il merge di `epic-genoma-non-fsm` su `main` (PR rivista da Simone, preceduta dall'anteprima ArchiMate con motivazione «nessun impatto», `.swhouse/policies/archimate-pr-preview.md`): (1) `gh run list --workflow pages.yml --branch main --limit 1` → `completed success`; (2) `curl` della pagina `/docs/architecture/genome-encoding/` → 200; (3) 0 aperture Liquid, titolo presente, hash di G1 `29ae884b…0a0d` presente almeno 2 volte (nel sorgente attuale: 2, «In breve» e 7.3; criterio ancora valido dopo la riscrittura); (4) visivo a 1280 e 390 px secondo NRC-H03, compresi i blocchi di pseudocodice e di testo canonico interi e i rimandi interni funzionanti (34 rimandi, regola GFM). Responsabile: Owner; riapertura con `## Human Verification` in coda a `cycles/archive/cycle-012.md`.
+
+**Stato degli AC secondo questo step**
+
+| AC | Stato | Nota |
+|---|---|---|
+| AC-01 Tabella dei geni | Soddisfatto | 15 geni (`ρ` al posto di `τ2`, `σ` meta-gene fuori dal conteggio); 16/18/FSM spiegati |
+| AC-02 Lunghezza fissa | Soddisfatto | Nessun gene di presenza; peso nullo e S4 sulle memorie decodificate |
+| AC-03 Vincoli | Soddisfatto | V1-V6, Vw, Vb, Vs con strategia scelta (nuova estrazione) e alternative |
+| AC-04 Operatori | Soddisfatto | Pseudocodice riscritto, 0 invalidi su 100000, confronto con Consilium; ricontrollato dallo Scientist dopo la riscrittura |
+| AC-05 Simmetrie | Soddisfatto | S1-S6 con condizioni esatte; dimostrazioni e prove dello Step 9 e della riverifica |
+| AC-06 Forma canonica e hash | Soddisfatto | Sulla forma decodificata, esadecimale, SHA-256; limiti dichiarati; segnalati, non eliminati |
+| AC-07 Dipendenze da R4 | Soddisfatto | Capitolo 8 e 10.2 (sette punti a E2, E3, R4, R6) |
+| AC-08 Esempi | Soddisfatto | Capitoli 9 e 12 rifatti; script in `swarmtrader-r3-work/` |
+| AC-09 Verifica indipendente | Soddisfatto | Tre verifiche dello Scientist in Python; l'unica «indipendente» non tale (Builder) è rettificata nel ciclo. Da valutare: F1, F4, F7 corretti con numeri del solo Builder (motivo scritto) |
+| AC-10 Letture simulate | Soddisfatto (oltre il minimo) | Quattro letture, tutte 4/5; correzioni dopo la quarta verificate da script, non da una quinta lettura |
+| AC-11 Tracciabilità | Soddisfatto | Stato delle fonti, `[ipotesi]`, letture L1-L12 marcate e poi confermate |
+| AC-12 Leggibilità | Soddisfatto, con riserva sul volume | «In breve» 1.649 parole (budget 1.650); documento 23.629 parole, circa tre ore |
+| AC-13 Scelta registrata | Soddisfatto | Due blocchi `## Human Verification` del 2026-12-17 (Q1-Q11; L1-L12) |
+| AC-14 Pubblicazione | **Parziale** | Intestazione, voce in `_data/docs.yml`, nessun Liquid, ancore GFM; `last_verified` ancora 2026-11-14; build di Pages PENDING_HUMAN (NRC-H03) |
+| AC-15 Nessuna modifica fuori perimetro | Soddisfatto | `git diff --stat c778d2e..HEAD`: solo `.swhouse/` (ciclo, memoria, NRC), `_data/docs.yml`, il nuovo documento e una riga del catalogo |
+| AC-16 Domande vicino all'argomento | Soddisfatto | Ora come «Scelta Qn» nelle sezioni d'origine e nel capitolo 11 |
+
+**Che cosa l'Arbiter deve controllare o far fare allo Step 12**
+1. **Memoria (ripresa del Librarian, P7):** voce `decisions/` sulla codifica scelta (Q1-Q11, letture L1-L12 confermate, sette punti aperti di 10.2, criterio «partire semplice»); aggiornare `decisions/2026-10-18-genome-form-linear-score` (oggi «encoding not decided») e `knowledge/float-serialisation-node-python` (Q11 a scelta, Q3 a: la chiave a 24 bit non si usa); voci `errors/` per il problema di Q6 rovesciato (premessa fuori dominio) e per le ancore non GFM; nota sulla falsa indipendenza in `clean-room-recomputation-other-language`; regola delle ancore GFM in `jekyll-stakeholder-docs`. Ricontare `memory_entries` dopo.
+2. **Stato condiviso:** `metrics/summary.yaml` (`total_cycles` 12, stato secondo la decisione, conteggi della memoria, `last_updated`, riga del ciclo 012); `average_cycle_duration_days` cambia molto con 33 giorni: dire nella riga che 30 sono di attesa delle scelte. `reputation/scores.yaml`: ciclo "012", score 4, `source: cycles/archive/cycle-012.md#step-11--evolution-master-evaluate-the-process`.
+3. **Documentazione:** riga di `architecture/genome-encoding.md` in `docs/MAP.md`; `last_verified` del documento (R4.12, lasciato al COORDINATOR).
+4. **Close checklist** dello Step 10 (Librarian) da compilare allo Step 12, come nel ciclo 011: lo Step 10 di questo ciclo non la contiene.
+5. **Board e PR:** issue #7 in **In review** quando la PR è pronta, **Done** solo dopo ACCEPTED (Pages verificata), `.swhouse/policies/board-status.md`.
+6. **Proposte P1-P8:** restano proposte; nessuna modifica al framework in questo ciclo.
+
+**Target ancora PENDING_HUMAN:** `github-pages` con NRC-H03 esteso a `docs/architecture/genome-encoding.md` (dopo il merge). Nessun altro: `local-static-ui`, `simulation-engine`, `data-snapshot` SKIPPED_JUSTIFIED.
+
+### Verdetto complessivo
+**Efficacia del protocollo in questo ciclo:** High. **Tendenza rispetto ai cicli precedenti:** stabile nella qualità (4, come 009-011), in peggioramento su durata e volume (documento e file del ciclo più lunghi a ogni ciclo di ricerca).
+
+**Prossimo step:** Step 12 — ARBITER
