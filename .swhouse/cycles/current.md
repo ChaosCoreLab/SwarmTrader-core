@@ -1756,3 +1756,14 @@ Adattati: `check-doc.mjs` (limite di «In breve» 1650; intestazione della tabel
 | rimandi `](#…)` con la regola GFM | 34 su 34 risolti |
 
 **Prossimo passo:** conferma dell'Owner sulle letture L1…L12, poi Step 11
+
+## Human Verification — 2026-12-17 (letture L1–L12)
+
+**Esecutore:** Luca (Owner). **Oggetto:** le dodici letture dell'autore L1–L12 di `docs/architecture/genome-encoding.md`, sezione 10.1 (commit `cefe527`): regole che le risposte a Q1–Q11 non fissavano. **Esito:** «confermo tutte le letture L1-L12» (Luca, 2026-12-17). Tutte le letture restano come scritte e le alternative restano come traccia. I sette punti aperti di 10.2 restano a E2, E3, R4 e R6, come indicato nel documento.
+
+**Modifiche conseguenti (COORDINATOR):**
+- nel documento «da confermare» diventa «confermate» (titolo e ancora di 10.1 con i 4 rimandi, riga di «In breve», segni usati, capitolo 10, glossario);
+- in `ref/check-doc.mjs` cambiano solo il titolo e l'ancora cercati, con la copia precedente in `ref/v2-prima-delle-correzioni/check-doc.before-confirm.mjs`;
+- controlli: check-doc 20/20, check-examples-fictitious 11/11, check-rho 29/29; «In breve» 1649 parole.
+
+**Prossimo step:** Step 11 — EVOLUTION MASTER

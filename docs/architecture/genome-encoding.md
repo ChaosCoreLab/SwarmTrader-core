@@ -17,7 +17,7 @@ Questo documento fa parte di **SwarmTrader**, il programma che rigioca giorno pe
 
 **Percorso di lettura.** «In breve» (circa 20 minuti) riassume la codifica scelta: i geni con i loro intervalli, i vincoli, gli operatori, l'hash, un esempio completo dai geni all'hash e una tabella delle undici scelte con il loro motivo. Il [capitolo 11](#11-scelte-di-luca-e-simone) dà per ogni scelta il motivo e le opzioni non scelte. I capitoli 1-8 sono la specifica in dettaglio, con le prove; dove una scelta ha cambiato la proposta iniziale lo dicono. Il capitolo 9 contiene gli esempi completi, che servono anche come casi di prova per E2 ed E3. Il [capitolo 12](#12-esempi-per-le-scelte) mostra su dati inventati piccoli che cosa fa ogni scelta (Q2 esclusa, 12.10), circa 20 minuti. Il documento intero richiede circa due ore e mezza.
 
-**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza una fonte letta; `[lettura Ln]` marca una regola che le risposte di Luca e Simone non fissano e che l'autore ha aggiunto, da confermare (elenco L1-L12 in [10.1](#101-letture-dellautore-da-confermare)); i numeri tra parentesi quadre, per esempio [3], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto). Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r3-work/` (fuori dal repository; `ref/` gli script, `out/` le uscite). Simboli e sigle sono raccolti nel capitolo 1 ([Sigle](#15-sigle)), i termini nuovi nel [Glossario](#glossario).
+**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza una fonte letta; `[lettura Ln]` marca una regola che le risposte di Luca e Simone non fissano e che l'autore ha aggiunto e Luca ha confermato il 2026-12-17 (elenco L1-L12 in [10.1](#101-letture-dellautore-confermate)); i numeri tra parentesi quadre, per esempio [3], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto). Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r3-work/` (fuori dal repository; `ref/` gli script, `out/` le uscite). Simboli e sigle sono raccolti nel capitolo 1 ([Sigle](#15-sigle)), i termini nuovi nel [Glossario](#glossario).
 
 ## In breve
 
@@ -51,7 +51,7 @@ Ogni genoma porta anche il suo **passo di mutazione** `σ`, un **meta-gene** sal
 
 In prova, 100000 figli per operatore: 0 non validi (5.2).
 
-**Letture dell'autore, da confermare** (regole non fissate dalle risposte; alternative in [10.1](#101-letture-dellautore-da-confermare)): L1 schema invariato; L2 costanti del `Trader` in `decoder`; L3 coppia `τ1`, `ρ` all'inizio; L4 passo iniziale unico; L5 tutti i geni a ogni tentativo; L6 primo genitore; L7 suo passo; L8 passo fuori limiti; L9 prima il passo; L10 coppia nella mutazione; L11 valori provvisori; L12 motivi di Q3, Q10, Q11. Lasciati a E2, E3, R4 e R6: [10.2](#102-parametri-e-regole-lasciati-a-e2-ed-e3).
+**Letture dell'autore, confermate** (regole non fissate dalle risposte; alternative in [10.1](#101-letture-dellautore-confermate)): L1 schema invariato; L2 costanti del `Trader` in `decoder`; L3 coppia `τ1`, `ρ` all'inizio; L4 passo iniziale unico; L5 tutti i geni a ogni tentativo; L6 primo genitore; L7 suo passo; L8 passo fuori limiti; L9 prima il passo; L10 coppia nella mutazione; L11 valori provvisori; L12 motivi di Q3, Q10, Q11. Lasciati a E2, E3, R4 e R6: [10.2](#102-parametri-e-regole-lasciati-a-e2-ed-e3).
 
 ### Un esempio dall'inizio alla fine
 
@@ -379,7 +379,7 @@ mutazione(g, pm):                                # Q10
 
 **Parametri.** Il numero N di nuove estrazioni dell'incrocio e i parametri del passo (valore iniziale `sigma0`, minimo `sigma_min`, massimo `sigma_max`, velocità di adattamento `lambda`) sono di E3, come la probabilità `pm`, la dimensione della popolazione e la selezione; E3 decide anche se mutare tutti i geni (`pm` = 1) o ciascuno con una probabilità. Gli script usano valori provvisori `[ipotesi]` `[lettura L11]`: N = 20, `sigma0` = 0,05 (il passo del 5 % della proposta iniziale, come `individual.js` di Consilium, righe 271-275), `sigma_min` = 0,005, `sigma_max` = 0,2, `lambda` = 1/√15 = 0,2582 (la regola 1/√n delle strategie evolutive con n = 15 geni [2]). Con `σ` = 0,05 il passo vale 0,2303 su ogni `τ` (l'età media si moltiplica o divide per 1,259), 0,0805 su `ρ`, 0,20 su `b` e 30 su `w1`; un `z` = 1 moltiplica `σ` per 1,295. Nelle prove di 5.2 `pm` vale 1/15 o 1. Come si combinano gli operatori (probabilità di incrocio, mutazione del figlio dopo l'incrocio, figli per coppia: il pseudocodice ne dà uno) è di E3 ([10.2](#102-parametri-e-regole-lasciati-a-e2-ed-e3)).
 
-**Letture dell'autore.** Dove le risposte non fissano una regola, il pseudocodice ne usa una scelta dall'autore e segnata con il suo numero dell'elenco di [10.1](#101-letture-dellautore-da-confermare): L3-L10 qui, L11 per i valori provvisori. Tre richiedono una spiegazione:
+**Letture dell'autore.** Dove le risposte non fissano una regola, il pseudocodice ne usa una scelta dall'autore e segnata con il suo numero dell'elenco di [10.1](#101-letture-dellautore-confermate): L3-L10 qui, L11 per i valori provvisori. Tre richiedono una spiegazione:
 
 - **Quale genitore si copia, con quale passo** (L6, L7), quando le N + 1 estrazioni dell'incrocio falliscono: il primo, con il suo passo. Il passo copiato non è la media geometrica dei passi dei genitori che Q9 dà al figlio; l'alternativa è dare anche alla copia la media geometrica. L'effetto pratico è quasi nullo: in ogni tentativo `τ1` e `ρ` vengono dallo stesso genitore valido con probabilità 1/2, quindi la ricaduta ha probabilità al più 2^-21 = 4,8e-7 con N = 20; in più, con due genitori validi delle due combinazioni miste di `τ1` e `ρ` al più una manca V6 (in aritmetica esatta; in virgola mobile salvo somme a un'ultima cifra da ln 50), e il limite scende a 0,25^21 = 2,3e-13 (0 coppie con entrambe le combinazioni invalide su 1000000 genitori vicini al limite; 0 ricadute su 100000 incroci; `ref/check-fixes-rho.mjs`, `ref/check-ops-rho.mjs`).
 - **Il passo fuori dai limiti** (L8) si estrae di nuovo, come i geni (la regola di Q10 applicata anche al meta-gene; il troncamento è scartato per i geni).
@@ -769,7 +769,7 @@ Con tutti i pesi nulli e le memorie di G1: `b` = 0,3, `b` = -0,7 e `b` = 1 danno
 ## 10. Che cosa non si è potuto accertare
 
 - Il limite alto della memoria (età media 50) è provvisorio: aspetta l'avvio di R6. I W_i, con il fattore 5, vengono da una sola serie: con altri semi variano fino al 14 % (3.2). Il passo iniziale, i suoi limiti, la velocità di adattamento e il numero N dell'incrocio sono parametri di E3, con valori provvisori negli esempi (5.1).
-- Sono scelte dell'autore anche la soglia del 5 % che definisce l'avvio (3.2) e le dodici letture L1-L12, da confermare (10.1).
+- Sono scelte dell'autore anche la soglia del 5 % che definisce l'avvio (3.2) e le dodici letture L1-L12, confermate da Luca il 2026-12-17 (10.1).
 - `exp` (e forse `ln`, non misurato) non dà gli stessi bit in Node e in Python (1.4): l'hash non ne dipende, ma punteggi e decisioni vicine a una soglia sono garantiti uguali solo dentro uno stesso programma. La somma `τ1 + ρ` del decodificatore è invece un'operazione IEEE 754 arrotondata allo stesso modo nei due linguaggi.
 - Che i 7 ingressi non abbiano combinazioni lineari esatte tra loro (quindi che i gradi di libertà siano proprio 15): non dimostrato.
 - Quante decisioni cambierebbe S1 con fattori non potenze di 2 su dati lunghi diversi da quelli provati: sulle tre serie nessuna, ma il caso costruito mostra che è possibile (riguarda solo le due soglie libere, non scelte).
@@ -778,9 +778,9 @@ Con tutti i pesi nulli e le memorie di G1: `b` = 0,3, `b` = -0,7 e `b` = 1 danno
 - Il limite noto dei pesi resta (3.2), dichiarato: lo può togliere solo R4.
 - Se l'incrocio gene per gene produca abbastanza figli migliori dei genitori, e come si comporti il passo auto-adattivo con la selezione, si vedrà solo in E3.
 
-### 10.1 Letture dell'autore, da confermare
+### 10.1 Letture dell'autore, confermate
 
-Le risposte di Luca e Simone non fissano queste regole; l'autore ne ha scelta una, che il documento usa e segna `[lettura Ln]` dove compare. Ogni punto dice la lettura, l'alternativa e dove si trova. Confermarle non cambia nessuna decisione Q1-Q11.
+Le risposte di Luca e Simone non fissano queste regole; l'autore ne ha scelta una, che il documento usa e segna `[lettura Ln]` dove compare. Ogni punto dice la lettura, l'alternativa e dove si trova. Luca le ha confermate tutte il 2026-12-17; le alternative restano come traccia. Nessuna cambia una decisione Q1-Q11.
 
 1. **L1 — schema invariato.** `schema` descrive il testo canonico (la forma decodificata), non i geni né gli intervalli, quindi resta `lin7-a1-v1` e gli hash non cambiano. Alternativa: una nuova versione dello schema per il gene `ρ` e i nuovi intervalli, con tutti gli hash nuovi (7.2).
 2. **L2 — costanti del `Trader` nel decodificatore.** Le costanti provvisorie del `Trader` fanno parte della versione `decoder`, quindi cambiarle cambia tutti gli hash. Alternativa: tenerle fuori da `decoder`, in una versione propria del formato di salvataggio, così che gli hash non cambino (7.2, capitolo 8).
@@ -809,7 +809,7 @@ Punti che chi implementa deve conoscere e che né le risposte né questo documen
 
 ## 11. Scelte di Luca e Simone
 
-Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra il 9 e il 17 dicembre 2026, nello stesso ordine di «In breve» (prima Q5 e Q6, che decidono la forma dei geni). Sette confermano la proposta dell'autore (Q1, Q2, Q3, Q4, Q5, Q6, Q11), alcune con precisazioni; quattro se ne discostano (Q7, Q8, Q9, Q10). Per ognuna: la scelta, il motivo dato nelle risposte (dove le risposte non ne danno, quello della proposta, segnato `[lettura L12]`) e le opzioni non scelte, una riga ciascuna. Le regole che le risposte non fissano sono in [10.1](#101-letture-dellautore-da-confermare). Le tabelle delle opzioni preparate per la scelta sono nella storia del documento (commit `dea3dcb`).
+Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra il 9 e il 17 dicembre 2026, nello stesso ordine di «In breve» (prima Q5 e Q6, che decidono la forma dei geni). Sette confermano la proposta dell'autore (Q1, Q2, Q3, Q4, Q5, Q6, Q11), alcune con precisazioni; quattro se ne discostano (Q7, Q8, Q9, Q10). Per ognuna: la scelta, il motivo dato nelle risposte (dove le risposte non ne danno, quello della proposta, segnato `[lettura L12]`) e le opzioni non scelte, una riga ciascuna. Le regole che le risposte non fissano sono in [10.1](#101-letture-dellautore-confermate). Le tabelle delle opzioni preparate per la scelta sono nella storia del documento (commit `dea3dcb`).
 
 **Q5 — Soglie e scala comune** (4.2; esempio in [12.3](#123-q5-soglie-e-scala-comune)). **Scelta (a):** centro `b`, soglie `b + 1` e `b - 1`, 15 geni, nessuna scala comune. *Motivo:* le alternative a due soglie libere aggiungono complessità e casi degeneri da gestire, senza un vantaggio reale; se R4 introducesse termini in unità assolute, si passerà a due soglie libere con un nuovo schema.
 - (b) due soglie libere mai rinormalizzate: 16 geni, la scala diventa un passo di mutazione nascosto.
@@ -1078,7 +1078,7 @@ Una riga per termine, con il significato usato in questo documento.
 | ingresso | numero calcolato ogni giorno dai prezzi e dai volumi passati, che entra nel punteggio |
 | isteresi | soglie diverse per entrare e per uscire, perché la decisione non oscilli da un giorno all'altro (R4) |
 | Koncorde | indicatore pubblicato da un autore indipendente (joapen, 2021) che la ricerca R7 (issue #23) proverà a riprodurre con il punteggio lineare |
-| lettura dell'autore | regola che le risposte di Luca e Simone non fissano, aggiunta dall'autore e da confermare; `[lettura Ln]` rimanda all'elenco di 10.1 |
+| lettura dell'autore | regola che le risposte di Luca e Simone non fissano, aggiunta dall'autore e confermata da Luca il 2026-12-17; `[lettura Ln]` rimanda all'elenco di 10.1 |
 | log-normale | passo di mutazione gaussiano sul logaritmo di un numero, quindi moltiplicativo sul numero; così cambia il passo `σ` |
 | meta-gene | numero salvato con il genoma che non entra nelle decisioni ma guida gli operatori: qui il passo di mutazione `σ`, escluso dall'hash |
 | mantissa | le cifre binarie significative di un numero in virgola mobile; in binary64 un bit implicito più 52 bit di **frazione** |
