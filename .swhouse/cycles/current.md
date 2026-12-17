@@ -1654,3 +1654,105 @@ Letti `out/check-ops-rho.md`, `check-q7-rho.md`, `scales-rho.md`, `examples-rho.
 **ACCETTATA CON CORREZIONI MINORI.** La riscrittura specifica fedelmente le undici scelte; tutti i numeri deterministici sono riprodotti (1 imprecisione di formulazione, F4) e le statistiche sono coerenti. Prima dello Step 11 correggere F1 e F2 (Medi); F3-F9 sono Bassi e si possono correggere nello stesso passaggio. Da portare all'Owner come conferma: lettura 4 (estrazione della coppia anche di un gene non scelto) e lettura 2 con il passo del genitore copiato (F3).
 
 **Prossimo passo:** correzioni F1-F9 (BUILDER), poi lettura simulata e Step 11 — EVOLUTION MASTER
+
+## Correzioni dopo la verifica della riscrittura e la quarta lettura
+
+**Agent:** BUILDER (subagent) — 2026-12-17
+**Oggetto:** `docs/architecture/genome-encoding.md` dal commit `76fafeb`, con i difetti F1-F9 della verifica (SCIENTIST, sezione sopra) e R4.1-R4.16 del lettore indipendente 4 (`swarmtrader-r3-work/reviews/lettore-indipendente-4.md`). Nessuna decisione dell'Owner e nessun contenuto delle letture cambiato: cambia solo come sono segnate. `last_verified` invariato (Step 12).
+
+### Difetto → correzione → dove
+
+| Difetto | Correzione | Dove |
+|---|---|---|
+| F2 / R4.1 (letture non segnate, elenco incompleto) | un solo elenco numerato «Letture dell'autore, da confermare», L1-L12, con l'alternativa per ciascuna; segno `[lettura Ln]` (spiegato in «Segni usati») dove la regola compare; in «In breve» una riga con i dodici numeri e una parola chiave ciascuno; tolto ogni `[lettura dell'autore]` | nuova 10.1; «In breve» (operatori, hash, tabella delle scelte); 3.1 (V6, Vs); 5.1 (testo, commenti del pseudocodice, letture); 5.2; 7.2; 8; 11; 12.8; 12.9; glossario |
+| F3 (passo della copia contro la media geometrica di Q9) | lettura L7 a sé, con le due alternative; probabilità al più 2^-21 = 4,8e-7 (limite della verifica), e al più 0,25^21 = 2,3e-13 perché con genitori validi al più una delle due combinazioni miste manca V6 (0 coppie con entrambe su 1000000 vicine al limite) | 5.1, 10.1 |
+| F1 («47895 genomi») | 32401 genomi su 100000 con almeno una nuova estrazione (atteso 32526), 47895 nuove estrazioni in tutto | 5.2 |
+| F4 («unico valore ammesso») | ln 2 e i due numeri binari successivi (larghezza 2,2e-16), probabilità circa 3,3e-15 per estrazione | 5.1 |
+| F5 (rapporto decodificato «mai» sotto ln 2) | mai su coppie uniformi; con `τ1` vicini a 0 sì, di un'ultima cifra (controesempio della verifica; 8189 su 1000000 in una ricerca su scala logaritmica); non conta, il decodificatore usa solo `τ2` | 3.1 |
+| F6 (giorno del minimo di Z3) | giorno 5 con rapporto 2 e 4, giorno 6 con 10 | 12.6 |
+| F7 (39,4 % sull'intervallo «dell'intervallo») | 38,4 % sull'intervallo scelto, 39,4 % su quello della proposta iniziale | 1.4 |
+| F8 / R4.5 (12.9 e Z15 senza mutazione del passo) | «con il passo rimasto 0,05 (`z` = 0 sul passo)» nella prova del bordo e in Z15; l'Esempio 3 segue già l'ordine del pseudocodice | 12.9 |
+| F9 / R4.2 (motivi dell'autore nella colonna «Motivo») | lettura L12; segno nelle celle Q3, Q10 (solo la parte dell'autore), Q11 e nel capitolo 11 | «In breve», 11 |
+| R4.3 (costanti del `Trader` nel decodificatore) | lettura L2, con l'alternativa (versione propria del formato di salvataggio) e la conseguenza sugli hash; punto 2 di 10.2 | 7.2, 8, 11, 10.1, 10.2 |
+| R4.4 (`pm`, nessun gene scelto) | `pm` = 1/15 come valore delle prove dentro L11; (14/15)^15 = 0,355 e scelta lasciata a E3 | «In breve», 5.1, 10.2 |
+| R4.6 (composizione degli operatori) | frase in 5.1 e punto 4 di 10.2: è di E3 | 5.1, 10.2 |
+| R4.7 (avvio «come oggi») | fatto: `StrategyIndividual` (`src/engine/strategy.js`, righe 46-54) chiede una decisione a ogni barra dalla prima; decidono R4 e R6 | 10.2 |
+| R4.8 (formato di salvataggio) | aperto per E2 (con R6 per il limite): `ρ` o `τ2`, versione dei limiti | 10.2 |
+| R4.9 (letterali) | riga ln 2 nella tabella esadecimale; ln 0,5 indicato tra i numeri di T3; frase con tutte le costanti dei limiti | 7.3 |
+| R4.10 (regole di Q5 b e c in sezioni normative) | segnate «solo per le opzioni non scelte, da non implementare» o al condizionale | 7.1 (due punti), 7.4, glossario («duplicato»), 4.2 (frase iniziale), S1 |
+| R4.11 («forma proposta») | «forma a 15 geni» nel testo e nell'intestazione della tabella di S1 | 6 |
+| R4.13 (genomi validi del capitolo 9) | detto quali sono ingressi per E2 (G1, P2, F, G3, M, G5) e quali servono solo alla forma canonica (G4, H4, K; T3) | 9 |
+| R4.14 (variazione dei W_i) | riga Q8 di «In breve»: da -14 % a +20 %, più delle «piccole differenze» attese | «In breve» |
+| R4.15 (righe Q2 e Q4) | Q2: regolazione a posteriori; Q4: controllo E3 «stesso hash ⇒ stesse decisioni» | «In breve» |
+| R4.16 (ordine dei vincoli; `mem`) | 3.1 in ordine V1-V6, poi Vw, Vb, Vs; `mem` = «i sette geni di memoria», `ρ` è un rapporto | 3.1, 9 |
+| Osservazione della verifica (W_i riproducibili) | punto 7 di 10.2: mediana come elemento `n/2` e variante di Box-Muller | 10.2 |
+| Osservazione della verifica (ricalcolo «indipendente») | 7.2 dice che gli hash nuovi sono stati ricalcolati dalla verifica indipendente e confrontati Node/Python da `ref/check-rho.mjs`; vedi sotto | 7.2 |
+
+**Rettifica sulla sezione «Riscrittura secondo le scelte dell'Owner (BUILDER)».** Il «ricalcolo indipendente in Python» citato lì (`out/check-rho.md`, 9 su 9) importava il `verify/lib.py` dello SCIENTIST: era un controllo tra linguaggi (Node contro Python), non un ricalcolo indipendente. L'indipendenza dei numeri è data dalla verifica dello SCIENTIST, che non usa codice del BUILDER.
+
+### Non applicati, con il motivo
+
+- **R4.12 (`last_verified`)**: lo aggiorna il COORDINATOR allo Step 12, come da istruzione.
+- **R4.8 come proposto dal lettore** («fissare `ρ`, `σ` e una versione dei limiti»): sarebbe una decisione di progetto; registrato come aperto per E2 (10.2, punto 5).
+- **R4.4 «dire se una mutazione deve cambiare almeno un gene»**: idem, aperto per E3 (10.2, punto 3).
+- **R4.7 «E2 deve riprodurlo fino a R4 e R6»**: non deciso; 10.2 riporta il fatto e chi decide.
+- **R4.2 «(motivo della proposta)» in ogni cella**: sostituito dal segno `[lettura L12]`, più corto, per stare nel limite di parole.
+- **Punto 2 della sezione 3 del lettore** (formule degli ingressi solo nel catalogo): rimando dichiarato, non una lacuna.
+
+### Letture dell'autore, da confermare (elenco finale, 10.1)
+
+1. **L1** schema `lin7-a1-v1` invariato (descrive la forma decodificata); alternativa: nuovo schema, tutti gli hash nuovi.
+2. **L2** costanti del `Trader` dentro la versione `decoder` (cambiarle cambia tutti gli hash); alternativa: una versione propria nel formato di salvataggio.
+3. **L3** V6 nell'inizializzazione: si estraggono di nuovo `τ1` e `ρ` insieme; alternative: solo `ρ`, o tutto il genoma.
+4. **L4** passo iniziale `σ0` uguale per tutti; alternativa: estratto per genoma tra minimo e massimo.
+5. **L5** ogni tentativo dell'incrocio rifà la scelta di tutti i 15 geni; alternativa: rifare solo `τ1` e `ρ`.
+6. **L6** dopo N + 1 tentativi falliti si copia il primo genitore; alternativa: un genitore a caso.
+7. **L7** la copia tiene il passo del genitore copiato; alternativa: la media geometrica di Q9 anche per la copia. Probabilità al più 4,8e-7, in pratica al più 2,3e-13.
+8. **L8** un passo fuori da [minimo, massimo] si estrae di nuovo; alternative: saturazione o riflessione.
+9. **L9** prima muta il passo, poi i geni con il passo nuovo; alternativa: l'ordine inverso.
+10. **L10** V6 nella mutazione: si estrae di nuovo la coppia `τ1`, `ρ`, anche il gene non scelto; alternative: solo il gene mutato (non termina dal genitore d'angolo), o rifare la mutazione intera.
+11. **L11** valori provvisori N = 20, `σ0` = 0,05, limiti 0,005-0,2, `λ` = 0,2582, `pm` = 1/15 nelle prove; alternativa: i valori che sceglierà E3.
+12. **L12** i motivi di Q3, Q11 e in parte Q10 sono della proposta o dell'autore; alternativa: il motivo che daranno Luca e Simone.
+
+### Parametri e regole lasciati a E2, E3, R4 e R6 (10.2)
+
+1. Decisioni durante l'avvio — R4 (R4-4) e R6; fatto: oggi `StrategyIndividual` decide dalla prima barra.
+2. Valori delle costanti del `Trader` — E2 (provvisori), R4 e R5 (definitivi); effetto sugli hash secondo L2 (Owner).
+3. `pm` e mutazione senza geni scelti ((14/15)^15 = 0,355 con `pm` = 1/15) — E3.
+4. Composizione degli operatori (probabilità di incrocio, mutazione dopo l'incrocio, figli per coppia, popolazione, selezione) — E3.
+5. Formato di salvataggio (`ρ` o `τ2`, versione dei limiti) — E2, con R6 per il limite.
+6. Tetto dei cicli di nuova estrazione (misurati: 20 estrazioni per gene, 24 giri di V6; tetto di sicurezza degli script 1000000, mai raggiunto) — E2 ed E3.
+7. Ricalcolo dei W_i dal nuovo limite (mediana `n/2`, variante di Box-Muller) — E3 con R6.
+
+I genomi validi del capitolo 9 non sono un punto aperto: il capitolo 9 ora lo dice.
+
+### Numeri ricalcolati
+
+Script nuovo `swarmtrader-r3-work/ref/check-fixes-rho.mjs` → `out/check-fixes-rho.md`: F1 (seme 4712, gli stessi 100000 genomi di `check-ops-rho.mjs`), F3, F4, F5, F7 (gli stessi 200000 `τ` di `check-corrections.mjs`, seme 2205), (14/15)^15 e la tabella dei letterali con ln 2. Tre numeri differiscono da quelli proposti dalla verifica, per il campione o per l'arrotondamento, non per il metodo:
+
+- **F7:** 38,4 % (mulberry32; 38,2-38,4 % su altri tre semi) contro 37,8 % della verifica, che usa un generatore congruenziale modulo 2^31 (`verify/forms_rho.js`); nel documento 38,4 %.
+- **F4:** circa 3,3e-15 contro «circa 2e-15»: il mio conto usa la larghezza dei tre valori più un'ultima cifra; stesso ordine di grandezza.
+- **F1:** 32401 sui genomi del documento contro 32290-32621 della verifica su altri semi; atteso 32526.
+- **F3:** il limite 2^-21 = 4,8e-7 della verifica è corretto ma largo: con genitori validi le due combinazioni miste non possono mancare V6 entrambe (in aritmetica esatta), quindi il limite è 0,25^21 = 2,3e-13; il documento dà entrambi.
+
+### Parole di «In breve»
+
+Da 1498 a 1650 (`awk` + `wc`, dalla riga «## In breve» alla riga prima di «## 1.»). Documento da 21821 a 23610 parole.
+
+### Controlli
+
+Adattati: `check-doc.mjs` (limite di «In breve» 1650; intestazione della tabella di S1 confrontata con `out/check-symmetry.md` non rigenerato; nuova sezione 18: L1-L12 in 10.1, citate fuori da 10.1 e segnate in «In breve», nessun `[lettura dell'autore]`, rimandi a 10.1 e 10.2, numeri F1, F3, F4, F5, F6, F7 e (14/15)^15 nel testo e nelle uscite, resti tolti) e `check-rho.mjs` (limite 1650). Le versioni precedenti e le loro uscite sono in `ref/v2-prima-delle-correzioni/` e `out/v2-prima-delle-correzioni/`.
+
+| Controllo | Risultato |
+|---|---|
+| `node ref/check-doc.mjs` | tutti PASS (20 controlli) |
+| `node ref/check-examples-fictitious.mjs` | tutti PASS |
+| `node ref/check-corrections.mjs` | eseguito; uscita identica alla precedente |
+| `node ref/check-rho.mjs` (5 uscite rigenerate identiche, hash Node/Python, struttura) | tutti PASS |
+| `npm test` | 40 su 40 |
+| `npm run archimate:check` | valido (33 elementi, 55 relazioni) |
+| recinti di codice | 32, pari |
+| `{{` / `{%` | 0 |
+| rimandi `](#…)` con la regola GFM | 34 su 34 risolti |
+
+**Prossimo passo:** conferma dell'Owner sulle letture L1…L12, poi Step 11

@@ -17,7 +17,7 @@ Questo documento fa parte di **SwarmTrader**, il programma che rigioca giorno pe
 
 **Percorso di lettura.** «In breve» (circa 20 minuti) riassume la codifica scelta: i geni con i loro intervalli, i vincoli, gli operatori, l'hash, un esempio completo dai geni all'hash e una tabella delle undici scelte con il loro motivo. Il [capitolo 11](#11-scelte-di-luca-e-simone) dà per ogni scelta il motivo e le opzioni non scelte. I capitoli 1-8 sono la specifica in dettaglio, con le prove; dove una scelta ha cambiato la proposta iniziale lo dicono. Il capitolo 9 contiene gli esempi completi, che servono anche come casi di prova per E2 ed E3. Il [capitolo 12](#12-esempi-per-le-scelte) mostra su dati inventati piccoli che cosa fa ogni scelta (Q2 esclusa, 12.10), circa 20 minuti. Il documento intero richiede circa due ore e mezza.
 
-**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza una fonte letta; i numeri tra parentesi quadre, per esempio [3], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto). Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r3-work/` (fuori dal repository; `ref/` gli script, `out/` le uscite). Simboli e sigle sono raccolti nel capitolo 1 ([Sigle](#15-sigle)), i termini nuovi nel [Glossario](#glossario).
+**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza una fonte letta; `[lettura Ln]` marca una regola che le risposte di Luca e Simone non fissano e che l'autore ha aggiunto, da confermare (elenco L1-L12 in [10.1](#101-letture-dellautore-da-confermare)); i numeri tra parentesi quadre, per esempio [3], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto). Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r3-work/` (fuori dal repository; `ref/` gli script, `out/` le uscite). Simboli e sigle sono raccolti nel capitolo 1 ([Sigle](#15-sigle)), i termini nuovi nel [Glossario](#glossario).
 
 ## In breve
 
@@ -29,7 +29,7 @@ La codifica dice quali numeri sono **geni** (quelli che l'algoritmo genetico fa 
 
 ### La codifica scelta
 
-**15 geni** reali in ordine fisso; una riga per gruppo di geni, con l'intervallo e il motivo della forma.
+**15 geni** reali in ordine fisso; una riga per gruppo di geni, con intervallo e motivo della forma.
 
 | Geni | Che cosa sono | Intervallo | Perché questa forma |
 |---|---|---|---|
@@ -44,12 +44,14 @@ Ogni genoma porta anche il suo **passo di mutazione** `σ`, un **meta-gene** sal
 
 ### Gli operatori
 
-- **Inizializzazione:** ogni gene uniforme nel suo intervallo; `τ1` e `ρ` si estraggono di nuovo finché `τ1 + ρ ≤ ln 50`.
-- **Incrocio gene per gene:** ogni gene viene da uno dei due genitori, a caso; poi un controllo di validità, in cui può mancare solo `τ1 + ρ ≤ ln 50`. Se manca si rifanno le estrazioni, al più N volte, poi si copia il primo genitore. Il passo del figlio è la media geometrica dei passi dei genitori.
-- **Mutazione:** prima il passo cambia in modo **log-normale**, cioè viene moltiplicato per `e^(λ z)` con `z` gaussiana; poi ogni gene scelto riceve un passo gaussiano largo `σ` volte l'ampiezza del suo intervallo. Un valore che esce dal suo intervallo si **estrae di nuovo** finché rientra; se manca `τ1 + ρ ≤ ln 50` si estrae di nuovo la coppia `τ1`, `ρ`.
-- **Parametri di E3:** N, passo iniziale, minimo, massimo, velocità di adattamento λ, probabilità di mutazione di ogni gene. Valori provvisori degli esempi `[ipotesi]`: N = 20, passo 0,05 (da 0,005 a 0,2), λ = 0,2582.
+- **Inizializzazione:** ogni gene uniforme nel suo intervallo; `τ1` e `ρ` si estraggono di nuovo insieme finché `τ1 + ρ ≤ ln 50` `[lettura L3]`; passo iniziale uguale per tutti `[lettura L4]`.
+- **Incrocio gene per gene:** ogni gene viene da un genitore a caso; poi un controllo di validità, in cui può mancare solo `τ1 + ρ ≤ ln 50`. Se manca si rifanno le estrazioni di tutti i geni `[lettura L5]`, al più N volte, poi si copia il primo genitore `[lettura L6]`, con il suo passo `[lettura L7]`. Passo del figlio: media geometrica dei passi dei genitori.
+- **Mutazione:** prima il passo `[lettura L9]` cambia in modo **log-normale**, cioè viene moltiplicato per `e^(λ z)` con `z` gaussiana, e fuori dai suoi limiti si estrae di nuovo `[lettura L8]`; poi ogni gene scelto riceve un passo gaussiano largo `σ` volte l'ampiezza del suo intervallo. Un gene uscito dal suo intervallo si **estrae di nuovo** finché rientra; se manca `τ1 + ρ ≤ ln 50` si estrae di nuovo la coppia `τ1`, `ρ`, anche il gene non scelto `[lettura L10]`.
+- **Parametri di E3:** N, passo iniziale, minimo, massimo, velocità di adattamento λ, probabilità di mutazione di ogni gene, e come si combinano gli operatori. Valori provvisori degli esempi `[ipotesi]` `[lettura L11]`: N = 20, passo 0,05 (da 0,005 a 0,2), λ = 0,2582, probabilità 1/15.
 
 In prova, 100000 figli per operatore: 0 non validi (5.2).
+
+**Letture dell'autore, da confermare** (regole non fissate dalle risposte; alternative in [10.1](#101-letture-dellautore-da-confermare)): L1 schema invariato; L2 costanti del `Trader` in `decoder`; L3 coppia `τ1`, `ρ` all'inizio; L4 passo iniziale unico; L5 tutti i geni a ogni tentativo; L6 primo genitore; L7 suo passo; L8 passo fuori limiti; L9 prima il passo; L10 coppia nella mutazione; L11 valori provvisori; L12 motivi di Q3, Q10, Q11. Lasciati a E2, E3, R4 e R6: [10.2](#102-parametri-e-regole-lasciati-a-e2-ed-e3).
 
 ### Un esempio dall'inizio alla fine
 
@@ -57,7 +59,7 @@ Il genoma G1 (capitolo 9, Esempio 1) ha pesi 25, 10, 0,5, 5, 1, 1, 0,5, centro `
 
 1. **Dai geni alle memorie.** `τ2 = τ1 + ρ` = 1,3863: la lenta ha età media 4.
 2. **Dalle memorie agli ingressi.** Il giorno 12 del dataset inventato i 7 ingressi valgono -0,0228; -0,0287; -0,3804; -0,0662; -0,1736; 0,3104; -0,3533.
-3. **Dagli ingressi al punteggio.** Ogni contributo è peso per ingresso, per esempio 25 × (-0,0228) = -0,57; i sette contributi sono -0,57; -0,29; -0,19; -0,33; -0,17; 0,31; -0,18 e la somma è `s` = -1,42.
+3. **Dagli ingressi al punteggio.** Ogni contributo è peso per ingresso (25 × (-0,0228) = -0,57); i sette sono -0,57; -0,29; -0,19; -0,33; -0,17; 0,31; -0,18 e la somma è `s` = -1,42.
 4. **Dal punteggio alla decisione.** -1,42 è sotto la soglia bassa `b - 1` = -1: `sell`. Sui 20 giorni G1 decide 11 `buy`, 5 `hold`, 4 `sell`.
 5. **Dal genoma all'hash.** La forma canonica di G1 è G1 stesso, scritto con le memorie decodificate e senza il passo; ogni numero si scrive con 16 cifre esadecimali e il testo dà l'hash SHA-256 `29ae884bca99df08a94d0a4b018d12f1577f65415d169ef216c4404c63440a0d`, lo stesso con qualunque passo.
 
@@ -65,11 +67,11 @@ Il genoma G1 (capitolo 9, Esempio 1) ha pesi 25, 10, 0,5, 5, 1, 1, 0,5, centro `
 
 **Come si calcola.** Sulla **forma canonica** della forma decodificata (pesi, `b` e le memorie `τ1 … τ7`, con `τ2 = τ1 + ρ`), senza il passo: genomi equivalenti per una simmetria dimostrata diventano identici (per esempio il `τ` di un peso nullo non conta). Ogni numero si scrive con le 16 cifre esadecimali dei suoi 64 bit, poi SHA-256.
 
-**Che cosa garantisce.** Stesso hash vuol dire stesse decisioni su ogni serie, se le calcola lo stesso programma: il riferimento sarà E2, il codice del genoma, in Node; le verifiche indipendenti ricalcolano in Python, dove `c` può differire nell'ultima cifra (1.4). Hanno lo stesso hash anche due genomi che differiscono solo nel passo, o che con un peso nullo su una distanza hanno `τ1` e `ρ` diversi ma la stessa memoria utile: decidono uguale (7.1). Il contrario non vale: G5, cioè G1 con il peso 25 cambiato nell'ultima cifra binaria, decide come G1 sui 20 giorni ma ha un altro hash, perché l'hash riconosce solo le equivalenze dimostrate. Testo canonico e vettori di prova T1-T3 sono quelli della proposta iniziale (7.3).
+**Che cosa garantisce.** Stesso hash vuol dire stesse decisioni su ogni serie, se le calcola lo stesso programma: il riferimento sarà E2, il codice del genoma, in Node; le verifiche indipendenti ricalcolano in Python, dove `c` può differire nell'ultima cifra (1.4). Hanno lo stesso hash anche genomi che differiscono solo nel passo, o che con un peso nullo su una distanza hanno `τ1` e `ρ` diversi ma la stessa memoria utile: decidono uguale (7.1). Il contrario non vale: G5, G1 con il peso 25 cambiato nell'ultima cifra binaria, decide come G1 ma ha un altro hash: l'hash riconosce solo le equivalenze dimostrate. Testo canonico, schema `lin7-a1-v1` `[lettura L1]` e vettori di prova T1-T3 sono quelli della proposta iniziale (7.3).
 
 ### Le undici scelte
 
-Luca e Simone hanno risposto tra il 9 e il 17 dicembre 2026, con un criterio comune: partire con un genoma semplice e arricchirlo solo quando l'evoluzione non riesce più a migliorare. Una riga per domanda; le opzioni non scelte sono nel capitolo 11.
+Luca e Simone hanno risposto tra il 9 e il 17 dicembre 2026, con un criterio comune: partire con un genoma semplice e arricchirlo solo quando l'evoluzione non riesce più a migliorare. Una riga per domanda; opzioni non scelte nel capitolo 11.
 
 | Domanda | Scelta | Motivo | Esempio |
 |---|---|---|---|
@@ -77,13 +79,13 @@ Luca e Simone hanno risposto tra il 9 e il 17 dicembre 2026, con un criterio com
 | Q6 Memoria | `τ` = ln(età media) | un passo cambia l'età media sempre in proporzione; popolazione iniziale equilibrata tra memorie corte e lunghe | [12.4](#124-q6-passo-sulla-memoria) |
 | Q1 Azioni senza segnali | permesse, con `b` tra -2 e 2 | passo su `b` più fine (0,2 invece di 0,5) e popolazione iniziale meno sbilanciata | [12.5](#125-q1-decisioni-senza-segnali) |
 | Q7 Due memorie | gene `ρ` al posto di `τ2`, rapporto da 2 a 10 | esclude coppie quasi identiche, ammette il MACD 12/26 (rapporto 2,27) | [12.6](#126-q7-due-memorie-vicine) |
-| Q8 Limiti | età media da 0,5 a 50 per tutti, W_i ricalcolati | circa una EMA a 100 giorni; provvisorio fino all'avvio di R6 | [12.7](#127-q8-limite-alto-della-memoria) |
+| Q8 Limiti | età media da 0,5 a 50 per tutti, W_i ricalcolati: da -14 % a +20 %, più delle «piccole differenze» attese (3.2) | circa una EMA a 100 giorni; provvisorio fino all'avvio di R6 | [12.7](#127-q8-limite-alto-della-memoria) |
 | Q9 Incrocio | gene per gene, con controllo di validità | E3 misurerà quanti figli migliorano i genitori; se pochi, confronto con l'incrocio per blocchi | [12.8](#128-q9-figli-di-un-incrocio) |
-| Q10 Mutazione | gaussiana, nuova estrazione ai bordi, passo auto-adattivo | direzione casuale, nessun valore fermo sul bordo, passo che si adatta | [12.9](#129-q10-una-mutazione-vicino-al-bordo) |
-| Q2 Numeri del `Trader` | costanti provvisorie in E2 | servono R4 e R5; da valutare una fase con stop loss e take profit spenti | [12.10](#1210-q2-nessun-esempio) |
-| Q3 Genomi quasi uguali | solo hash esatto | basta sapere quali genomi sono certamente uguali | [12.11](#1211-q3-due-genomi-quasi-uguali) |
-| Q4 Impronta delle decisioni | nessuna | decisioni uguali sui dati di valutazione non bastano: su dati nuovi possono differire | [12.12](#1212-q4-genomi-che-non-decidono-mai) |
-| Q11 Numeri nell'hash | esadecimale dei 64 bit | testo uguale in Node e in Python per costruzione | [12.13](#1213-q11-lo-stesso-genoma-in-node-e-in-python) |
+| Q10 Mutazione | gaussiana, nuova estrazione ai bordi, passo auto-adattivo | direzione casuale; nessun valore fermo sul bordo e passo che si adatta `[lettura L12]` | [12.9](#129-q10-una-mutazione-vicino-al-bordo) |
+| Q2 Numeri del `Trader` | costanti provvisorie in E2, nella versione del decodificatore `[lettura L2]` | servono R4 e R5; da valutare una fase con stop loss e take profit spenti e una regolazione a posteriori sui genomi migliori | [12.10](#1210-q2-nessun-esempio) |
+| Q3 Genomi quasi uguali | solo hash esatto | basta sapere quali genomi sono certamente uguali `[lettura L12]` | [12.11](#1211-q3-due-genomi-quasi-uguali) |
+| Q4 Impronta delle decisioni | nessuna; E3 controlla «stesso hash ⇒ stesse decisioni» | decisioni uguali sui dati di valutazione non bastano: su dati nuovi possono differire | [12.12](#1212-q4-genomi-che-non-decidono-mai) |
+| Q11 Numeri nell'hash | esadecimale dei 64 bit | testo uguale in Node e in Python per costruzione `[lettura L12]` | [12.13](#1213-q11-lo-stesso-genoma-in-node-e-in-python) |
 
 **Che cosa non decide R3.** Equazioni di decisione e numeri del `Trader` (R4), fitness (R5), dati di valutazione e **avvio** (R6). L'**avvio** è il numero di barre iniziali in cui una media dipende dal primo valore per più del 5 % `[ipotesi]`: 152 con età media 50. Un termine di R4 in unità assolute riporterebbe a due soglie libere, con un nuovo schema (capitolo 8).
 
@@ -144,7 +146,7 @@ c   = 1 / (1 + e^tau)          (in aritmetica esatta)
 
 Esempio: `c` = 0,2 ha età media 4 barre e `τ` = ln 4 = 1,3863; `c` = 0,5 ha età media 1 e `τ` = 0. Come le due medie inseguono un salto del prezzo, giorno per giorno: [12.2](#122-come-una-ema-insegue-un-salto).
 
-**Il calcolo esatto di `c` nel decodificatore.** In virgola mobile due scritture uguali in aritmetica esatta non danno gli stessi bit: in Node `e^-τ/(1 + e^-τ)` e `1/(1 + e^τ)` differiscono nell'ultima cifra binaria nel 39,4 % dei `τ` dell'intervallo. Il decodificatore `lin7-dec-v1` fissa quindi questa forma, con le operazioni in quest'ordine (come `cOfTau` in `ref/indicators.mjs`):
+**Il calcolo esatto di `c` nel decodificatore.** In virgola mobile due scritture uguali in aritmetica esatta non danno gli stessi bit: in Node la forma qui sotto e `1/(1 + e^τ)` differiscono nell'ultima cifra binaria nel 38,4 % dei `τ` dell'intervallo scelto (39,4 % su quello della proposta iniziale; `ref/check-fixes-rho.mjs`, `ref/check-corrections.mjs`). Il decodificatore `lin7-dec-v1` fissa quindi questa forma, con le operazioni in quest'ordine (come `cOfTau` in `ref/indicators.mjs`):
 
 ```
 se tau >= 0:  e = exp(-tau);  c = e / (1 + e)
@@ -230,15 +232,15 @@ Un **vincolo di validità** è una condizione senza la quale il genoma non si pu
 | V2 | `ρ` tra ln 2 e ln 10 | distingue la veloce dalla lenta (simmetria S2) e tiene lontane velocità quasi uguali (S3) | è l'intervallo di un gene, quindi rispettato per costruzione; la veloce è sempre la prima | margine `τ2 - τ1 ≥ ln 2` tra due geni `τ`, con scambio delle distanze e rifiuto (proposta iniziale) |
 | V3 | soglia bassa sotto la alta | altrimenti le zone di `buy` e `sell` si sovrappongono | impossibile da violare: le soglie sono `b ± 1` | con due soglie libere: soglie invertite scambiate o rifiutate |
 | V4 | ogni gene è un numero finito | un `NaN` rende ogni confronto falso, quindi sempre `hold` (catalogo 3.3) | controllo prima della valutazione e dell'hash, come `assertFinite` in `genome.js` (righe 40-42) | nessuna |
-| V6 | `τ1 + ρ ≤ ln 50`, calcolato in virgola mobile | la lenta, `τ2 = τ1 + ρ`, non supera il limite alto della memoria | inizializzazione e mutazione: nuova estrazione di `τ1` e `ρ`; incrocio: nuove estrazioni, al più N, poi copia del primo genitore | nessuna: nasce con il gene `ρ` |
-| Vw, Vb | pesi e `b` nei loro intervalli | tengono i passi di mutazione proporzionati | nuova estrazione | riflessione, saturazione |
-| Vs | passo `σ` tra minimo e massimo | un passo nullo ferma l'evoluzione, uno enorme la rende casuale | nuova estrazione `[lettura dell'autore]` | saturazione |
 | V5 | numeri che R4 aggiungerà (ad es. stop loss positivo) | dipendono da R4 | da fissare in R4 | - |
+| V6 | `τ1 + ρ ≤ ln 50`, calcolato in virgola mobile | la lenta, `τ2 = τ1 + ρ`, non supera il limite alto della memoria | inizializzazione: nuova estrazione della coppia `τ1`, `ρ` `[lettura L3]`; mutazione: nuova estrazione della coppia `[lettura L10]`; incrocio: nuove estrazioni di tutti i geni `[lettura L5]`, al più N, poi copia del primo genitore `[lettura L6]` con il suo passo `[lettura L7]` | nessuna: nasce con il gene `ρ` |
+| Vw, Vb | pesi e `b` nei loro intervalli | tengono i passi di mutazione proporzionati | nuova estrazione | riflessione, saturazione |
+| Vs | passo `σ` tra minimo e massimo | un passo nullo ferma l'evoluzione, uno enorme la rende casuale | nuova estrazione `[lettura L8]` | saturazione |
 
 Le conseguenze del gene `ρ`, verificate con `ref/check-ops-rho.mjs`:
 
 - **La veloce più lunga.** Con `ρ` ≥ ln 2, V6 dà `τ1` ≤ ln 50 - ln 2 = 3,2189: la memoria veloce arriva al più a 25 barre, e a 5 con `ρ` = ln 10. Nell'inizializzazione il `τ1` più grande su 100000 genomi è 3,2112 (età media 24,81).
-- **Il rapporto decodificato.** `τ2` è una somma in virgola mobile, quindi `τ2 - τ1` potrebbe differire da `ρ` nell'ultima cifra: su 1000000 coppie, metà con `ρ` = ln 2, `τ2 - τ1` non è mai sotto ln 2.
+- **Il rapporto decodificato.** `τ2` è una somma in virgola mobile, quindi `τ2 - τ1` può differire da `ρ` nell'ultima cifra: su 1000000 coppie uniformi, metà con `ρ` = ln 2, `τ2 - τ1` non è mai sotto ln 2, ma con alcuni `τ1` vicini a 0 sì, di un'ultima cifra (per esempio `τ1` = 0.0019988616974093154 e `ρ` = ln 2 danno 0.6931471805599452; 8189 casi su 1000000 `τ1` presi su scala logaritmica con valore assoluto fino a 0,25, `ref/check-fixes-rho.mjs`). Non conta: il decodificatore usa solo `τ2`.
 - **Lo scambio non serve più:** la veloce è la prima in ogni genoma valido; la forma canonica usa ancora S2 quando una distanza ha peso nullo (7.1).
 
 **Scelta Q7 — gene del rapporto.** Il gene `ρ` = ln(età lenta / età veloce) sostituisce `τ2`, con il rapporto tra 2 e 10. Il dato su cui si è scelto è quanto si somigliano le due distanze: la tabella ha una riga per età media della distanza veloce e una colonna per rapporto tra l'età media della lenta e quella della veloce; ogni cella è la correlazione tra `x1` e `x2` sulla serie sintetica (3000 barre, prime 300 escluse come avvio; `ref/check-q7-rho.mjs`), con «-» dove la lenta supererebbe 50 barre.
@@ -318,7 +320,7 @@ La ricerca è partita da tre approcci. **A** scrive i geni come si leggono (i `c
 
 ### 4.2 Perché la scala comune non è innocua
 
-Con due soglie libere (Q5 b) moltiplicare tutto per `k` > 0 non cambia le decisioni, ma cambia **l'effetto degli operatori**: un passo di mutazione fisso su un peso è un cambiamento relativo piccolo su un genoma «grande» e grande su uno «piccolo», e un incrocio tra due genitori equivalenti a scale diverse mescola numeri incoerenti. La scala diventa un passo di mutazione nascosto. Rinormalizzare ogni genitore prima dell'incrocio (Q5 c) non è neutro: ogni genitore è diviso per il proprio fattore, e gli incroci usuali dipendono dalla scala di ciascun genitore. Il risultato della prova: se i due genitori sono alla stessa scala il figlio non cambia, se sono a scale diverse cambia quasi sempre. In numeri, scalare entrambi i genitori per lo stesso fattore non cambia mai la forma canonica del figlio; scalare solo il secondo la cambia in 16247 casi su 16326 con l'incrocio uniforme, in 20000 su 20000 con quello intermedio e in 14607 su 14607 con BLX-0,5 (i tre incroci sono descritti in 5.3). Il metodo (`ref/check-ops.mjs`): 20000 coppie di genitori a 16 numeri, ciascuno dall'inizializzazione con pesi e soglie moltiplicati per `e^U`, `U` uniforme in [-3; 3]; fattore `k = 2^m`, `m` intero tra -4 e 4 diverso da 0, potenza di 2 per evitare arrotondamenti. Con il centro `b` e semi-ampiezza fissata a 1 il problema non esiste: tutti i genomi sono alla stessa scala.
+Questa sezione riguarda solo le opzioni non scelte Q5 b e c; resta come traccia del perché si è scelto il centro `b`. Con due soglie libere (Q5 b) moltiplicare tutto per `k` > 0 non cambia le decisioni, ma cambia **l'effetto degli operatori**: un passo di mutazione fisso su un peso è un cambiamento relativo piccolo su un genoma «grande» e grande su uno «piccolo», e un incrocio tra due genitori equivalenti a scale diverse mescola numeri incoerenti. La scala diventa un passo di mutazione nascosto. Rinormalizzare ogni genitore prima dell'incrocio (Q5 c) non è neutro: ogni genitore è diviso per il proprio fattore, e gli incroci usuali dipendono dalla scala di ciascun genitore. Il risultato della prova: se i due genitori sono alla stessa scala il figlio non cambia, se sono a scale diverse cambia quasi sempre. In numeri, scalare entrambi i genitori per lo stesso fattore non cambia mai la forma canonica del figlio; scalare solo il secondo la cambia in 16247 casi su 16326 con l'incrocio uniforme, in 20000 su 20000 con quello intermedio e in 14607 su 14607 con BLX-0,5 (i tre incroci sono descritti in 5.3). Il metodo (`ref/check-ops.mjs`): 20000 coppie di genitori a 16 numeri, ciascuno dall'inizializzazione con pesi e soglie moltiplicati per `e^U`, `U` uniforme in [-3; 3]; fattore `k = 2^m`, `m` intero tra -4 e 4 diverso da 0, potenza di 2 per evitare arrotondamenti. Con il centro `b` e semi-ampiezza fissata a 1 il problema non esiste: tutti i genomi sono alla stessa scala.
 
 Il passaggio da due soglie alla forma scelta è `h = (θ_alta - θ_bassa)/2`, `b = ((θ_alta + θ_bassa)/2)/h` e ogni peso diviso per `h`. Vale solo se R4 lascia la regola **omogenea** in pesi e soglie, cioè senza termini fissi che non si moltiplicano insieme a loro (capitolo 8).
 
@@ -340,7 +342,7 @@ Con `c` come gene e un passo fisso (Consilium: ±0,05 e saturazione in [0,01; 1]
 
 Il genoma è un vettore di 15 numeri `g[1..15]` = `w1..w7, b, τ1, ρ, τ3..τ7`, più il passo `σ`; `lo[j]`, `hi[j]` sono i limiti del gene `j` e `ln50` il limite alto delle memorie. `u()` è un numero casuale uniforme in [0, 1), `N()` una gaussiana standard. Il generatore degli script è mulberry32 (un generatore di numeri pseudocasuali semplice e riproducibile) con seme dichiarato, lo stesso di R2; gli esempi del capitolo 9 scrivono le estrazioni, quindi non dipendono dal generatore.
 
-In parole: la **nuova estrazione** ripete un passo gaussiano dal valore del genitore finché il risultato sta nell'intervallo; l'**inizializzazione** estrae ogni gene a caso nel suo intervallo e ripete `τ1` e `ρ` finché `τ1 + ρ ≤ ln 50`; l'**incrocio** prende ogni gene da uno dei due genitori, controlla V6 e, se manca, ripete le estrazioni al più N volte, poi copia il primo genitore; la **mutazione** cambia prima il passo, in modo log-normale, poi ogni gene con probabilità `pm`, e se manca V6 estrae di nuovo la coppia `τ1`, `ρ`.
+In parole: la **nuova estrazione** ripete un passo gaussiano dal valore del genitore finché il risultato sta nell'intervallo; l'**inizializzazione** estrae ogni gene a caso nel suo intervallo e ripete `τ1` e `ρ` insieme finché `τ1 + ρ ≤ ln 50` `[lettura L3]`; l'**incrocio** prende ogni gene da uno dei due genitori, controlla V6 e, se manca, ripete le estrazioni di tutti i geni `[lettura L5]` al più N volte, poi copia il primo genitore `[lettura L6]`, con il suo passo `[lettura L7]`; la **mutazione** cambia prima il passo `[lettura L9]`, in modo log-normale, poi ogni gene con probabilità `pm`, e se manca V6 estrae di nuovo la coppia `τ1`, `ρ` `[lettura L10]`. Nel pseudocodice le righe che applicano una lettura la citano in commento.
 
 ```
 nuova_estrazione(v, passo, lo, hi):              # Q10
@@ -350,44 +352,44 @@ nuova_estrazione(v, passo, lo, hi):              # Q10
 
 inizializzazione():
   per ogni gene j: g[j] = lo[j] + (hi[j] - lo[j]) * u()
-  finche' tau1 + rho > ln50:                     # V6
+  finche' tau1 + rho > ln50:                     # V6, L3
     tau1 = lo[tau1] + (hi[tau1] - lo[tau1]) * u()
     rho  = lo[rho] + (hi[rho] - lo[rho]) * u()
-  g.sigma = sigma0;  restituisci g
+  g.sigma = sigma0;  restituisci g               # L4
 
 incrocio(p1, p2):                                # Q9, un figlio
   ripeti al piu' 1 + N volte:
-    per ogni gene j: f[j] = p1[j] se u() < 0.5, altrimenti p2[j]
+    per ogni gene j: f[j] = p1[j] se u() < 0.5, altrimenti p2[j]  # L5
     se f.tau1 + f.rho <= ln50:                   # V6
       f.sigma = sqrt(p1.sigma * p2.sigma);  restituisci f
-  restituisci copia(p1)
+  restituisci copia(p1)                          # L6, L7
 
 mutazione(g, pm):                                # Q10
-  ripeti: sigma = g.sigma * exp(lambda * N())
-  finche' sigma < sigma_min oppure sigma > sigma_max
+  ripeti: sigma = g.sigma * exp(lambda * N())    # L9: prima il passo
+  finche' sigma < sigma_min oppure sigma > sigma_max   # L8
   h = copia(g);  h.sigma = sigma
   per j = 1..15, in quest'ordine:
     se u() < pm:
       h[j] = nuova_estrazione(g[j], sigma * (hi[j] - lo[j]), lo[j], hi[j])
-  finche' h.tau1 + h.rho > ln50:                 # V6
+  finche' h.tau1 + h.rho > ln50:                 # V6, L10
     per j in (tau1, rho):
       h[j] = nuova_estrazione(g[j], sigma * (hi[j] - lo[j]), lo[j], hi[j])
   restituisci h
 ```
 
-**Parametri.** Il numero N di nuove estrazioni dell'incrocio e i parametri del passo (valore iniziale `sigma0`, minimo `sigma_min`, massimo `sigma_max`, velocità di adattamento `lambda`) sono di E3, come la probabilità `pm`, la dimensione della popolazione e la selezione; E3 decide anche se mutare tutti i geni (`pm` = 1) o ciascuno con una probabilità. Gli script usano valori provvisori `[ipotesi]`: N = 20, `sigma0` = 0,05 (il passo del 5 % della proposta iniziale, come `individual.js` di Consilium, righe 271-275), `sigma_min` = 0,005, `sigma_max` = 0,2, `lambda` = 1/√15 = 0,2582 (la regola 1/√n delle strategie evolutive con n = 15 geni [2]). Con `σ` = 0,05 il passo vale 0,2303 su ogni `τ` (l'età media si moltiplica o divide per 1,259), 0,0805 su `ρ`, 0,20 su `b` e 30 su `w1`; un `z` = 1 moltiplica `σ` per 1,295.
+**Parametri.** Il numero N di nuove estrazioni dell'incrocio e i parametri del passo (valore iniziale `sigma0`, minimo `sigma_min`, massimo `sigma_max`, velocità di adattamento `lambda`) sono di E3, come la probabilità `pm`, la dimensione della popolazione e la selezione; E3 decide anche se mutare tutti i geni (`pm` = 1) o ciascuno con una probabilità. Gli script usano valori provvisori `[ipotesi]` `[lettura L11]`: N = 20, `sigma0` = 0,05 (il passo del 5 % della proposta iniziale, come `individual.js` di Consilium, righe 271-275), `sigma_min` = 0,005, `sigma_max` = 0,2, `lambda` = 1/√15 = 0,2582 (la regola 1/√n delle strategie evolutive con n = 15 geni [2]). Con `σ` = 0,05 il passo vale 0,2303 su ogni `τ` (l'età media si moltiplica o divide per 1,259), 0,0805 su `ρ`, 0,20 su `b` e 30 su `w1`; un `z` = 1 moltiplica `σ` per 1,295. Nelle prove di 5.2 `pm` vale 1/15 o 1. Come si combinano gli operatori (probabilità di incrocio, mutazione del figlio dopo l'incrocio, figli per coppia: il pseudocodice ne dà uno) è di E3 ([10.2](#102-parametri-e-regole-lasciati-a-e2-ed-e3)).
 
-**Letture dell'autore.** Tre punti che le risposte non fissano, letti nel modo più letterale e marcati `[lettura dell'autore]`:
+**Letture dell'autore.** Dove le risposte non fissano una regola, il pseudocodice ne usa una scelta dall'autore e segnata con il suo numero dell'elenco di [10.1](#101-letture-dellautore-da-confermare): L3-L10 qui, L11 per i valori provvisori. Tre richiedono una spiegazione:
 
-- **Quale genitore si copia** quando le N + 1 estrazioni dell'incrocio falliscono: il primo, con il suo passo.
-- **Il passo fuori dai limiti** si estrae di nuovo, come i geni (la regola di Q10 applicata anche al meta-gene; il troncamento è scartato per i geni).
-- **V6 nella mutazione** si fa rispettare estraendo di nuovo la **coppia** `τ1`, `ρ`, anche quello dei due che non era stato scelto per la mutazione. Estraendo di nuovo solo i geni mutati la regola può non terminare: da un genitore sull'angolo (`ρ` = ln 2 e `τ1` = 3,2188758248682006, il più grande con `τ1 + ρ ≤ ln 50`) con solo `ρ` mutato, l'unico valore ammesso è `ρ` = ln 2 esatto, e dopo 100000 giri il vincolo manca ancora; con la coppia 10000 mutazioni da quel genitore terminano tutte, con al più 24 giri (`ref/check-ops-rho.mjs`).
+- **Quale genitore si copia, con quale passo** (L6, L7), quando le N + 1 estrazioni dell'incrocio falliscono: il primo, con il suo passo. Il passo copiato non è la media geometrica dei passi dei genitori che Q9 dà al figlio; l'alternativa è dare anche alla copia la media geometrica. L'effetto pratico è quasi nullo: in ogni tentativo `τ1` e `ρ` vengono dallo stesso genitore valido con probabilità 1/2, quindi la ricaduta ha probabilità al più 2^-21 = 4,8e-7 con N = 20; in più, con due genitori validi delle due combinazioni miste di `τ1` e `ρ` al più una manca V6 (in aritmetica esatta; in virgola mobile salvo somme a un'ultima cifra da ln 50), e il limite scende a 0,25^21 = 2,3e-13 (0 coppie con entrambe le combinazioni invalide su 1000000 genitori vicini al limite; 0 ricadute su 100000 incroci; `ref/check-fixes-rho.mjs`, `ref/check-ops-rho.mjs`).
+- **Il passo fuori dai limiti** (L8) si estrae di nuovo, come i geni (la regola di Q10 applicata anche al meta-gene; il troncamento è scartato per i geni).
+- **V6 nella mutazione** (L10) si fa rispettare estraendo di nuovo la **coppia** `τ1`, `ρ`, anche quello dei due che non era stato scelto per la mutazione. Estraendo di nuovo solo i geni mutati la regola può non terminare: da un genitore sull'angolo (`ρ` = ln 2 e `τ1` = 3,2188758248682006, il più grande con `τ1 + ρ ≤ ln 50`) con solo `ρ` mutato, sono ammessi solo ln 2 e i due numeri binari successivi (una larghezza di 2,2e-16), che una nuova estrazione gaussiana con passo 0,0805 colpisce con probabilità circa 3,3e-15 (`ref/check-fixes-rho.mjs`); dopo 100000 giri il vincolo manca ancora. Con la coppia 10000 mutazioni da quel genitore terminano tutte, con al più 24 giri (`ref/check-ops-rho.mjs`).
 
 ### 5.2 Perché producono solo genomi validi
 
 - **Inizializzazione:** ogni gene nasce nel suo intervallo e V6 si ripete finché è rispettato.
-- **Incrocio gene per gene:** ogni gene è copiato bit per bit da un genitore valido, quindi sta nel suo intervallo; l'unico vincolo tra due geni, V6, è controllato, e dopo N + 1 tentativi falliti resta una copia del primo genitore, che è valido. Il passo del figlio, media geometrica di due passi nei limiti, è nei limiti.
-- **Mutazione:** la nuova estrazione rimette ogni gene e il passo nel loro intervallo senza mai fermarli sul bordo, e V6 si ripete sulla coppia `τ1`, `ρ` finché è rispettato.
+- **Incrocio gene per gene:** ogni gene è copiato bit per bit da un genitore valido, quindi sta nel suo intervallo; l'unico vincolo tra due geni, V6, è controllato, e dopo N + 1 tentativi falliti resta una copia del primo genitore `[lettura L6]`, che è valido. Il passo del figlio, media geometrica di due passi nei limiti, è nei limiti.
+- **Mutazione:** la nuova estrazione rimette ogni gene e il passo nel loro intervallo senza mai fermarli sul bordo, e V6 si ripete sulla coppia `τ1`, `ρ` finché è rispettato `[lettura L10]`.
 
 Prova su molte estrazioni (`ref/check-ops-rho.mjs`, seme 4712). Ogni genitore è, con probabilità 1/2, un genoma dall'inizializzazione oppure un genitore «sui bordi»: ogni gene su uno dei due estremi del suo intervallo, scelto a caso, il passo sul minimo o sul massimo, e `τ1` spinto al limite di V6 quando la somma lo supererebbe o, con probabilità 1/2, comunque. Una riga per operatore:
 
@@ -403,7 +405,7 @@ mutazione pm = 1: figli invalidi 0 su 100000; nuove estrazioni
   ai bordi 801480, del passo 49444, per V6 39340
 ```
 
-Le nuove estrazioni sono frequenti perché metà dei genitori ha geni sui bordi, dove metà dei passi esce. Tra genitori dall'inizializzazione il primo tentativo dell'incrocio manca V6 in 3623 figli su 100000. Un gene ha richiesto al più 20 estrazioni, V6 al più 15 giri. L'inizializzazione ripete `τ1` e `ρ` in 47895 genomi su 100000: la popolazione iniziale ha quindi meno memorie veloci lunghe di una estrazione uniforme, perché le coppie con `τ1` grande superano più spesso ln 50.
+Le nuove estrazioni sono frequenti perché metà dei genitori ha geni sui bordi, dove metà dei passi esce. Tra genitori dall'inizializzazione il primo tentativo dell'incrocio manca V6 in 3623 figli su 100000. Un gene ha richiesto al più 20 estrazioni, V6 al più 15 giri. L'inizializzazione ripete `τ1` e `ρ` in 32401 genomi su 100000 (valore atteso 32526), con 47895 nuove estrazioni della coppia in tutto (`ref/check-fixes-rho.mjs`): con la lettura L3 la popolazione iniziale ha quindi meno memorie veloci lunghe di una estrazione uniforme, perché le coppie con `τ1` grande superano più spesso ln 50.
 
 ### 5.3 Le alternative e Consilium
 
@@ -433,11 +435,11 @@ La tabella ha una riga per operatore: dove si trova (in Consilium o in letteratu
 
 Una **simmetria** è una trasformazione dei geni che lascia uguali **tutte** le decisioni su **ogni** serie di barre ammessa dal validatore (`low > 0`, volume ≥ 0; `src/engine/dataTrainer.js`, riga 34). Con la regola di salto del catalogo (un ingresso con denominatore nullo non si aggiorna e tiene il valore precedente, 1.1) e `low > 0` i 7 ingressi sono sempre finiti: è la condizione che S4 e S5 richiedono (controllato su 200 genomi casuali su tutte le barre delle tre serie descritte sotto, in S1: 0 valori non finiti).
 
-**S1 — scala comune** (solo con due soglie libere, Q5 b e c). Moltiplicare pesi e soglie per `k` > 0 non cambia nessuna decisione, perché `s > θ` equivale a `k s > k θ`; vale anche nei pareggi (`s = θ` resta pareggio). Con `k` < 0 non è una simmetria: le disuguaglianze si invertono e `buy` e `sell` si scambiano. In virgola mobile S1 è **esatta** se `k` è una potenza di 2 e nessun prodotto, somma o soglia scalata va in overflow o nella zona dei numeri subnormali; con `k` = 2^-1000 un esempio costruito passa da `buy` a `hold`. Per gli altri `k` i numeri `k * w` sono arrotondati e la forma canonica di `k g` in genere differisce da quella di `g`.
+**S1 — scala comune** (solo con due soglie libere, Q5 b e c: riguarda solo le opzioni non scelte). Moltiplicare pesi e soglie per `k` > 0 non cambia nessuna decisione, perché `s > θ` equivale a `k s > k θ`; vale anche nei pareggi (`s = θ` resta pareggio). Con `k` < 0 non è una simmetria: le disuguaglianze si invertono e `buy` e `sell` si scambiano. In virgola mobile S1 è **esatta** se `k` è una potenza di 2 e nessun prodotto, somma o soglia scalata va in overflow o nella zona dei numeri subnormali; con `k` = 2^-1000 un esempio costruito passa da `buy` a `hold`. Per gli altri `k` i numeri `k * w` sono arrotondati e la forma canonica di `k g` in genere differisce da quella di `g`.
 
-La tabella confronta 200 genomi casuali `r` a 16 numeri (due soglie libere: genomi dall'inizializzazione con pesi e soglie moltiplicati per `e^U`, `U` uniforme in [-3; 3]; `ref/check-symmetry.mjs`, seme 31337) con le loro copie `k r`, su tutte le barre di tre serie: il dataset inventato (20 barre), la serie sintetica (3000) e lo snapshot ENI (2517, in sola lettura), 5537 barre. Ogni genoma su ogni barra è una valutazione: 200 genomi × 5537 barre = 1107400 valutazioni per fattore. Una riga per fattore `k`; le colonne contano le valutazioni, le decisioni diverse tra `r` e `k r`, quelle tra `r` e la sua forma a 15 geni (divisa per `h`; nella tabella «forma proposta», il nome della proposta iniziale), e su quanti dei 200 genomi l'hash di `k r` differisce da quello di `r`. Nella riga «casuale» ogni genoma ha il suo `k = e^U`, `U` uniforme in [-3; 3]. Da leggere così: con `k` potenza di 2 tutto resta uguale; con `k` non potenza di 2 (3, 0,7, casuale) le decisioni non cambiano ma l'hash sì (ultima colonna), perché i numeri `k * w` sono arrotondati.
+La tabella confronta 200 genomi casuali `r` a 16 numeri (due soglie libere: genomi dall'inizializzazione con pesi e soglie moltiplicati per `e^U`, `U` uniforme in [-3; 3]; `ref/check-symmetry.mjs`, seme 31337) con le loro copie `k r`, su tutte le barre di tre serie: il dataset inventato (20 barre), la serie sintetica (3000) e lo snapshot ENI (2517, in sola lettura), 5537 barre. Ogni genoma su ogni barra è una valutazione: 200 genomi × 5537 barre = 1107400 valutazioni per fattore. Una riga per fattore `k`; le colonne contano le valutazioni, le decisioni diverse tra `r` e `k r`, quelle tra `r` e la sua forma a 15 geni (divisa per `h`), e su quanti dei 200 genomi l'hash di `k r` differisce da quello di `r`. Nella riga «casuale» ogni genoma ha il suo `k = e^U`, `U` uniforme in [-3; 3]. Da leggere così: con `k` potenza di 2 tutto resta uguale; con `k` non potenza di 2 (3, 0,7, casuale) le decisioni non cambiano ma l'hash sì (ultima colonna), perché i numeri `k * w` sono arrotondati.
 
-| k | valutazioni (genoma × barra) | decisioni diverse tra r e k r | decisioni diverse tra r e la sua forma proposta | hash diversi su 200 genomi |
+| k | valutazioni (genoma × barra) | decisioni diverse tra r e k r | decisioni diverse tra r e la sua forma a 15 geni | hash diversi su 200 genomi |
 |---|---|---|---|---|
 | 2 | 1107400 | 0 | 0 | 0 |
 | 3 | 1107400 | 0 | 0 | 194 |
@@ -483,9 +485,9 @@ forma_canonica(g):
 
 **Esempio passo per passo** (genoma K, capitolo 9, Esempio 4). K è una forma decodificata che i geni non possono produrre (avrebbe `ρ` negativo): G1 con le due distanze scambiate (pesi 10 e 25, `τ` 1,3863 e 0) e con `w7` = -0 e `τ7` = 3. Passo 2: `w7` diventa 0. Passo 4: `τ7` diventa `null`. Passo 5: la chiave della prima distanza (1,3863) supera quella della seconda (0), quindi le coppie si scambiano e tornano pesi 25 e 10 con `τ` 0 e 1,3863. Il risultato è la forma canonica di G1 con `w7` = 0, con lo stesso hash `d5844680cedf1c2293e3627e76df64351bf247edd77bded965564a7ae67f8f36`; i punteggi dei due genomi sono uguali nei bit.
 
-Con le due soglie libere (Q5 b, c) e regola omogenea si divide prima per `h` (4.2): la forma canonica è la stessa della scelta, e due genomi a 16 numeri che differiscono per un fattore potenza di 2 hanno lo stesso hash. La divisione arrotonda: se il punteggio cade entro l'arrotondamento da una soglia, il genoma a 16 numeri e la sua forma divisa possono decidere diversamente, pur avendo lo stesso hash. Esempio (`ref/check-corrections.mjs`): il genoma A a 16 numeri con i `τ` di G1, pesi `[15.059158984660659, 5.182963606355583, 0.3576984041714715, 4.466249214301612, 1.1598329551603848, 1.350931155513518, 0.3947127508281677]` e soglie `-0.8451122981711758` (alta, uguale al suo punteggio del giorno 12 del dataset inventato) e `-1.9815337736027159` decide `hold` quel giorno; il genoma B, la sua forma divisa scritta con soglie `b + 1` e `b - 1`, ha lo stesso hash e decide `buy`, perché il suo punteggio supera la sua soglia alta di due ultime cifre binarie; negli altri 19 giorni i due genomi decidono uguale (ricalcolato anche in Python). Con la soglia messa esattamente sul punteggio succede in 25103 dei 73043 genomi così costruiti che hanno lo stesso hash della loro forma divisa; sulle tre serie del capitolo 6, con genomi casuali, non è mai successo.
+**Solo per le opzioni non scelte Q5 b e c, da non implementare.** Con le due soglie libere e regola omogenea si dividerebbe prima per `h` (4.2): la forma canonica è la stessa della scelta, e due genomi a 16 numeri che differiscono per un fattore potenza di 2 hanno lo stesso hash. La divisione arrotonda: se il punteggio cade entro l'arrotondamento da una soglia, il genoma a 16 numeri e la sua forma divisa possono decidere diversamente, pur avendo lo stesso hash. Esempio (`ref/check-corrections.mjs`): il genoma A a 16 numeri con i `τ` di G1, pesi `[15.059158984660659, 5.182963606355583, 0.3576984041714715, 4.466249214301612, 1.1598329551603848, 1.350931155513518, 0.3947127508281677]` e soglie `-0.8451122981711758` (alta, uguale al suo punteggio del giorno 12 del dataset inventato) e `-1.9815337736027159` decide `hold` quel giorno; il genoma B, la sua forma divisa scritta con soglie `b + 1` e `b - 1`, ha lo stesso hash e decide `buy`, perché il suo punteggio supera la sua soglia alta di due ultime cifre binarie; negli altri 19 giorni i due genomi decidono uguale (ricalcolato anche in Python). Con la soglia messa esattamente sul punteggio succede in 25103 dei 73043 genomi così costruiti che hanno lo stesso hash della loro forma divisa; sulle tre serie del capitolo 6, con genomi casuali, non è mai successo.
 
-**Che cosa garantisce lo stesso hash.** Con la scelta (Q5 a) due genomi con lo stesso hash hanno la stessa forma decodificata a meno di -0, dei `τ` dei pesi nulli e dello scambio delle due distanze; quindi possono differire nel passo `σ` e, con un peso nullo su una distanza, in `τ1` e `ρ` purché la memoria che conta sia la stessa; per S2, S4 e S5 decidono allo stesso modo su ogni serie, con punteggi uguali nei bit, se li valuta lo stesso programma (1.4). Con Q5 b o c la garanzia vale nei giorni in cui il punteggio non cade entro un arrotondamento da una soglia. Non c'è **quantizzazione** (arrotondamento dei numeri a una precisione fissa): l'hash riconosce solo le equivalenze dimostrate (domanda Q3).
+**Che cosa garantisce lo stesso hash.** Con la scelta (Q5 a) due genomi con lo stesso hash hanno la stessa forma decodificata a meno di -0, dei `τ` dei pesi nulli e dello scambio delle due distanze; quindi possono differire nel passo `σ` e, con un peso nullo su una distanza, in `τ1` e `ρ` purché la memoria che conta sia la stessa; per S2, S4 e S5 decidono allo stesso modo su ogni serie, con punteggi uguali nei bit, se li valuta lo stesso programma (1.4). Con le opzioni non scelte Q5 b o c la garanzia sarebbe valsa solo nei giorni in cui il punteggio non cade entro un arrotondamento da una soglia. Non c'è **quantizzazione** (arrotondamento dei numeri a una precisione fissa): l'hash riconosce solo le equivalenze dimostrate (domanda Q3).
 
 ### 7.2 Il testo canonico
 
@@ -496,7 +498,7 @@ Ogni numero si scrive come **16 cifre esadecimali minuscole** della sua rapprese
 "tau":[<7 voci: "<tau_i>" oppure null>],"w":["<w_1>",...,"<w_7>"]}
 ```
 
-`schema` dice che cosa contiene il testo canonico, cioè la forma decodificata (7 pesi, le 7 memorie come `τ` = logaritmo dell'età media, soglie `b ± 1`), non come sono scritti i geni né i loro intervalli `[lettura dell'autore]`. Per questo il gene `ρ`, i nuovi intervalli e il passo `σ` lasciano lo schema `lin7-a1-v1` e gli hash come prima, come chiede la scelta Q7; la proposta iniziale legava invece la versione dello schema anche agli intervalli (Q8). Geni, intervalli e passo stanno nel formato di salvataggio di E2, che conserva il passo accanto al genoma e fuori dal testo dell'hash; `decoder` dice come i geni diventano decisioni (formule degli ingressi, calcolo di `c` da `τ` nella forma di 1.4, regola di salto, ordine della somma, forma dei confronti `s > b + 1` e `s < b - 1`, costanti del `Trader` fuori dal genoma). Se cambia una delle due cose, cambia la versione, e genomi uguali con decodificatori diversi non risultano duplicati. L'hash è **SHA-256** [12] dei byte ASCII del testo, in esadecimale minuscolo. In Node: `DataView.setFloat64` e `node:crypto`; in Python: `struct.pack('>d', x).hex()` e `hashlib.sha256`. Servono entrambi perché il genoma girerà in Node (E2, E3), mentre le verifiche indipendenti delle ricerche ricalcolano numeri e hash in Python: gli hash della proposta iniziale sono stati ricalcolati così, 10 su 10 uguali, e quelli nuovi della codifica scelta, decodifica compresa, con `ref/check-rho.mjs`. Si consiglia di conservare il testo canonico accanto all'hash, per poter controllare un'eventuale collisione `[ipotesi]`.
+`schema` dice che cosa contiene il testo canonico, cioè la forma decodificata (7 pesi, le 7 memorie come `τ` = logaritmo dell'età media, soglie `b ± 1`), non come sono scritti i geni né i loro intervalli `[lettura L1]`. Per questo il gene `ρ`, i nuovi intervalli e il passo `σ` lasciano lo schema `lin7-a1-v1` e gli hash come prima, come chiede la scelta Q7; la proposta iniziale legava invece la versione dello schema anche agli intervalli (Q8). Geni, intervalli e passo stanno nel formato di salvataggio di E2, che conserva il passo accanto al genoma e fuori dal testo dell'hash; `decoder` dice come i geni diventano decisioni (formule degli ingressi, calcolo di `c` da `τ` nella forma di 1.4, regola di salto, ordine della somma, forma dei confronti `s > b + 1` e `s < b - 1`, e le costanti del `Trader` fuori dal genoma `[lettura L2]`: cambiarle, per esempio per la fase con stop loss e take profit spenti, cambierebbe tutti gli hash). Se cambia una delle due cose, cambia la versione, e genomi uguali con decodificatori diversi non risultano duplicati. L'hash è **SHA-256** [12] dei byte ASCII del testo, in esadecimale minuscolo. In Node: `DataView.setFloat64` e `node:crypto`; in Python: `struct.pack('>d', x).hex()` e `hashlib.sha256`. Servono entrambi perché il genoma girerà in Node (E2, E3), mentre le verifiche indipendenti delle ricerche ricalcolano numeri e hash in Python: gli hash della proposta iniziale sono stati ricalcolati così, 10 su 10 uguali; quelli nuovi della codifica scelta, decodifica compresa, sono stati ricalcolati dalla verifica indipendente e confrontati tra Node e Python con `ref/check-rho.mjs`, che usa il codice Python della verifica. Si consiglia di conservare il testo canonico accanto all'hash, per poter controllare un'eventuale collisione `[ipotesi]`.
 
 Il testo contiene solo stringhe, `null` e chiavi ASCII ordinate, quindi coincide con la forma canonica JSON di RFC 8785 [9] dello stesso oggetto. **Perché non i numeri decimali:** RFC 8785 scrive i numeri con l'algoritmo di ECMAScript [13, letto solo l'indice], e Python non li scrive allo stesso modo. La prima tabella ha una riga per numero, con la scrittura di Node e quella di Python:
 
@@ -565,7 +567,7 @@ SHA-256: `dce8550be5440a988891282a954bbdd489cea70d91feed5506bc68e67d1b33e8`
 
 SHA-256: `32e58bc1ca99c93042f0d886551a8508aac2bddbf1ee377e8b7945cbb97e860f`
 
-La tabella dà, una riga per numero, la scrittura esadecimale dei numeri usati e dei limiti della codifica scelta (ln 50 e ln 10, in fondo); i limiti sono scritti come letterali decimali, non ricalcolati con `ln`, perché la funzione logaritmo può differire nell'ultima cifra tra linguaggi.
+La tabella dà, una riga per numero, la scrittura esadecimale dei numeri usati e dei limiti della codifica scelta (ln 0,5 = -0.6931471805599453 tra i numeri di T3; ln 50, ln 10 e ln 2 in fondo); i limiti sono scritti come letterali decimali, non ricalcolati con `ln`, perché la funzione logaritmo può differire nell'ultima cifra tra linguaggi (`ref/check-fixes-rho.mjs`).
 
 | numero | binary64 big-endian |
 |---|---|
@@ -583,12 +585,15 @@ La tabella dà, una riga per numero, la scrittura esadecimale dei numeri usati e
 | 1.3862943611198906 | 3ff62e42fefa39ef |
 | 3.912023005428146 | 400f4bd2b7ac1baf |
 | 2.302585092994046 | 40026bb1bbb55516 |
+| 0.6931471805599453 | 3fe62e42fefa39ef |
+
+Le costanti dei limiti, tutte provvisorie per E2: `τ` in [-0.6931471805599453; 3.912023005428146] (ln 0,5 e ln 50), `ρ` in [0.6931471805599453; 2.302585092994046] (ln 2 e ln 10), `b` in [-2; 2], W = [300, 300, 19, 300, 36, 24, 22] (3.2); per il passo `σ` in [0.005; 0.2] e `σ0` = 0.05 `[ipotesi]`.
 
 ### 7.4 Che cosa l'hash non fa
 
 - **Non riconosce** le equivalenze del capitolo 6 marcate «non riconosciute», né S1 con fattori che non siano potenze di 2.
 - **Non unisce genomi quasi uguali:** due genomi che differiscono nell'ultima cifra binaria di un peso hanno hash diversi anche se decidono uguale su tutti i dati provati (Esempio 5).
-- **Segnala, non elimina:** due genomi con lo stesso hash sono duplicati per comportamento (con la scelta sempre, valutati dallo stesso programma; con le due soglie libere quasi sempre, 7.1); se tenerli, eliminarli o ridurne la pressione nella selezione è una scelta di E3 (#13). E3 farà anche un controllo automatico «stesso hash ⇒ stesse decisioni» sulle decisioni della valutazione, senza simulazioni in più (scelta Q4).
+- **Segnala, non elimina:** due genomi con lo stesso hash sono duplicati per comportamento (sempre, se valutati dallo stesso programma; con le due soglie libere, non scelte, sarebbe stato quasi sempre, 7.1); se tenerli, eliminarli o ridurne la pressione nella selezione è una scelta di E3 (#13). E3 farà anche un controllo automatico «stesso hash ⇒ stesse decisioni» sulle decisioni della valutazione, senza simulazioni in più (scelta Q4).
 - **Il passo non conta:** due genomi che differiscono solo nel passo `σ` hanno lo stesso hash. È coerente con «stesso hash = stesse decisioni», perché il passo non entra nelle decisioni: G1 con passo 0.05 e con passo 0.12 ha lo stesso hash e le stesse decisioni (`ref/examples-rho.mjs`).
 - Le collisioni di SHA-256 non sono un rischio pratico; lo diventano se l'hash si accorcia per la visualizzazione (con 8 cifre esadecimali, cioè 32 bit, la probabilità di almeno una collisione arriva al 50 % con 77164 genomi, per il «paradosso del compleanno»).
 
@@ -602,17 +607,17 @@ R4 (#8) sceglierà le equazioni di decisione. La tabella dice, per ogni sua scel
 
 | Scelta di R4 | Opzioni | Effetto sulla codifica |
 |---|---|---|
-| R4-1 quota investita, stop loss, take profit | costanti; geni | +0 o +3 geni; con geni servono intervalli (V5), passi propri e la simmetria S6; con costanti entrano nella versione del decodificatore |
+| R4-1 quota investita, stop loss, take profit | costanti; geni | +0 o +3 geni; con geni servono intervalli (V5), passi propri e la simmetria S6; con costanti entrano nella versione del decodificatore `[lettura L2]` |
 | R4-2 omogeneità della regola | regola come oggi; isteresi o soglie in più proporzionali alla zona di attesa; termini fissi (isteresi in unità assolute, saturazione del punteggio, soglie costanti) | i primi due conservano S1 e la codifica scelta a 15 geni; i termini fissi rompono S1: la semi-ampiezza torna gene (16) e la forma canonica non divide più |
 | R4-3 agitazione (ATR normalizzato) | assente; divisore di un ingresso; fattore del punteggio | non rompe S1; +1 gene per il suo `τ` (più uno per un esponente); un divisore applicato a una sola delle due distanze rompe S2; con peso nullo dell'ingresso diviso anche il `τ` dell'ATR diventa irrilevante (S4 esteso) |
 | R4-4 decisioni durante l'avvio | come oggi; regola fissa; gene | 0 o 1 gene (intero o costante); la regola entra nel decodificatore |
 | R4-5 ingressi riusati fuori dalla somma (prodotti, «cancelli» di R7) | assenti; presenti | per quell'ingresso S4 non vale più; nuovi geni come righe della tabella |
 
-**Scelta Q2 — numeri del `Trader`.** (a): fino alle decisioni di R4 (e di R5 per la quota investita), E2 usa costanti dichiarate provvisorie, scritte nella versione del decodificatore; da valutare una prima fase con stop loss e take profit disattivati, per misurare il segnale da solo, e una regolazione a posteriori di questi parametri sui genomi migliori (capitolo 11). La riga R4-1 della tabella sopra dice che cosa cambia nella codifica quando R4 deciderà.
+**Scelta Q2 — numeri del `Trader`.** (a): fino alle decisioni di R4 (e di R5 per la quota investita), E2 usa costanti dichiarate provvisorie, scritte nella versione del decodificatore `[lettura L2]`; da valutare una prima fase con stop loss e take profit disattivati, per misurare il segnale da solo, e una regolazione a posteriori di questi parametri sui genomi migliori (capitolo 11). La riga R4-1 della tabella sopra dice che cosa cambia nella codifica quando R4 deciderà.
 
 ## 9. Esempi lavorati
 
-Tutti sul dataset inventato di 20 giorni (catalogo, sezione 1.5); numeri da `ref/examples-rho.mjs` (uscita `out/examples-rho.md`), con la codifica scelta. I geni sono scritti con tutte le cifre, nel formato del codice: punto decimale, `w` i pesi, `b` il centro, `mem` le sette memorie nell'ordine dei geni (`τ1`, `ρ`, `τ3 … τ7`) e `sigma` il passo `σ`; dove serve la forma decodificata, `tau` sono le sette memorie con `τ2 = τ1 + ρ`, e nella forma a due soglie `ta` e `tb` sono la soglia alta e la bassa. I nomi dei genomi (G1, P2, F, G3, M, G4, H4, G5, K) servono solo a ritrovarli nel testo e negli script.
+Tutti sul dataset inventato di 20 giorni (catalogo, sezione 1.5); numeri da `ref/examples-rho.mjs` (uscita `out/examples-rho.md`), con la codifica scelta. I geni sono scritti con tutte le cifre, nel formato del codice: punto decimale, `w` i pesi, `b` il centro, `mem` i sette geni di memoria nell'ordine dei geni (`τ1`, `ρ`, `τ3 … τ7`; `ρ` è un rapporto, non una memoria) e `sigma` il passo `σ`; dove serve la forma decodificata, `tau` sono le sette memorie con `τ2 = τ1 + ρ`, e nella forma a due soglie `ta` e `tb` sono la soglia alta e la bassa. I nomi dei genomi (G1, P2, F, G3, M, G4, H4, G5, K) servono solo a ritrovarli nel testo e negli script. Sono genomi validi della codifica scelta, quindi ingressi per E2, G1, P2, F, G3, M e G5. G4 e H4 sono genomi a 16 numeri dell'opzione non scelta Q5 b (H4 ha anche `τ4` fuori dall'intervallo) e K è solo una forma decodificata: servono a provare forma canonica e hash, non come genomi di E2; lo stesso vale per il vettore T3 (7.3).
 
 ### Esempio 1 — un genoma completo (G1)
 
@@ -764,7 +769,7 @@ Con tutti i pesi nulli e le memorie di G1: `b` = 0,3, `b` = -0,7 e `b` = 1 danno
 ## 10. Che cosa non si è potuto accertare
 
 - Il limite alto della memoria (età media 50) è provvisorio: aspetta l'avvio di R6. I W_i, con il fattore 5, vengono da una sola serie: con altri semi variano fino al 14 % (3.2). Il passo iniziale, i suoi limiti, la velocità di adattamento e il numero N dell'incrocio sono parametri di E3, con valori provvisori negli esempi (5.1).
-- Sono scelte dell'autore anche la soglia del 5 % che definisce l'avvio (3.2) e le tre letture di 5.1 (genitore copiato, passo fuori dai limiti, coppia estratta di nuovo per V6).
+- Sono scelte dell'autore anche la soglia del 5 % che definisce l'avvio (3.2) e le dodici letture L1-L12, da confermare (10.1).
 - `exp` (e forse `ln`, non misurato) non dà gli stessi bit in Node e in Python (1.4): l'hash non ne dipende, ma punteggi e decisioni vicine a una soglia sono garantiti uguali solo dentro uno stesso programma. La somma `τ1 + ρ` del decodificatore è invece un'operazione IEEE 754 arrotondata allo stesso modo nei due linguaggi.
 - Che i 7 ingressi non abbiano combinazioni lineari esatte tra loro (quindi che i gradi di libertà siano proprio 15): non dimostrato.
 - Quante decisioni cambierebbe S1 con fattori non potenze di 2 su dati lunghi diversi da quelli provati: sulle tre serie nessuna, ma il caso costruito mostra che è possibile (riguarda solo le due soglie libere, non scelte).
@@ -773,9 +778,38 @@ Con tutti i pesi nulli e le memorie di G1: `b` = 0,3, `b` = -0,7 e `b` = 1 danno
 - Il limite noto dei pesi resta (3.2), dichiarato: lo può togliere solo R4.
 - Se l'incrocio gene per gene produca abbastanza figli migliori dei genitori, e come si comporti il passo auto-adattivo con la selezione, si vedrà solo in E3.
 
+### 10.1 Letture dell'autore, da confermare
+
+Le risposte di Luca e Simone non fissano queste regole; l'autore ne ha scelta una, che il documento usa e segna `[lettura Ln]` dove compare. Ogni punto dice la lettura, l'alternativa e dove si trova. Confermarle non cambia nessuna decisione Q1-Q11.
+
+1. **L1 — schema invariato.** `schema` descrive il testo canonico (la forma decodificata), non i geni né gli intervalli, quindi resta `lin7-a1-v1` e gli hash non cambiano. Alternativa: una nuova versione dello schema per il gene `ρ` e i nuovi intervalli, con tutti gli hash nuovi (7.2).
+2. **L2 — costanti del `Trader` nel decodificatore.** Le costanti provvisorie del `Trader` fanno parte della versione `decoder`, quindi cambiarle cambia tutti gli hash. Alternativa: tenerle fuori da `decoder`, in una versione propria del formato di salvataggio, così che gli hash non cambino (7.2, capitolo 8).
+3. **L3 — V6 nell'inizializzazione.** Se `τ1 + ρ` supera ln 50 si estraggono di nuovo `τ1` e `ρ` insieme, uniformi; la popolazione iniziale ha così meno memorie veloci lunghe. Alternative: estrarre di nuovo solo `ρ`, o tutto il genoma (5.1, 5.2).
+4. **L4 — passo iniziale.** Il passo `σ0` è lo stesso per tutti i genomi iniziali. Alternativa: estrarlo per ogni genoma tra il minimo e il massimo (5.1).
+5. **L5 — tentativi dell'incrocio.** Ogni nuovo tentativo estrae di nuovo da quale genitore viene ciascuno dei 15 geni. Alternativa: rifare solo la scelta di `τ1` e `ρ`, tenendo gli altri 13 geni del primo tentativo (5.1).
+6. **L6 — genitore copiato.** Dopo N + 1 tentativi falliti si copia il primo genitore. Alternativa: un genitore estratto a caso, con probabilità 1/2 ciascuno (5.1).
+7. **L7 — passo della copia.** La copia tiene il passo del genitore copiato, mentre Q9 dà al figlio la media geometrica dei passi. Alternativa: dare anche alla copia la media geometrica. Succede con probabilità al più 2^-21 = 4,8e-7 per incrocio, in pratica al più 2,3e-13 (5.1).
+8. **L8 — passo fuori dai limiti.** Un passo mutato fuori da [minimo, massimo] si estrae di nuovo, come i geni. Alternative: riportarlo sul limite (saturazione) o rifletterlo (3.1, 5.1).
+9. **L9 — ordine della mutazione.** Prima muta il passo, poi i geni con il passo nuovo, come nelle strategie evolutive [2]. Alternativa: prima i geni con il passo del genitore, poi il passo (5.1, 12.9).
+10. **L10 — V6 nella mutazione.** Si estrae di nuovo la coppia `τ1`, `ρ`, dai valori del genitore, anche quello dei due che non era stato scelto. Alternative: estrarre di nuovo solo il gene mutato, che dal genitore d'angolo non termina (5.1); oppure rifare l'intera mutazione.
+11. **L11 — valori provvisori.** N = 20, `σ0` = 0,05, minimo 0,005, massimo 0,2, `λ` = 1/√15 = 0,2582 e, nelle prove, `pm` = 1/15, tutti `[ipotesi]`. Alternativa: altri valori, che sceglierà E3 (5.1).
+12. **L12 — motivi non dati nelle risposte.** Nella colonna «Motivo» di «In breve» e nel capitolo 11 i motivi di Q3 e Q11, e per Q10 «nessun valore fermo sul bordo» e «passo che si adatta», sono della proposta o dell'autore. Alternativa: il motivo che daranno Luca e Simone.
+
+### 10.2 Parametri e regole lasciati a E2 ed E3
+
+Punti che chi implementa deve conoscere e che né le risposte né questo documento decidono. Ogni punto dice chi decide; un valore provvisorio c'è solo dove un esempio lo usa.
+
+1. **Decisioni durante l'avvio** (riga R4-4). Oggi la classe base delle strategie del motore, `StrategyIndividual` (`src/engine/strategy.js`, righe 46-54), chiede una decisione a ogni barra, dalla prima. Se il genoma lineare debba decidere già nelle prime barre lo decidono R4 e R6; fino ad allora gli esempi decidono dalla prima barra.
+2. **Valori delle costanti del `Trader`.** Quota investita, stop loss e take profit provvisori: li fissa E2, quelli definitivi R4 e R5; se cambiarli cambi gli hash dipende dalla lettura L2, che conferma l'Owner.
+3. **Probabilità di mutazione `pm`** e mutazione senza geni scelti. La decide E3 (provvisorio nelle prove `pm` = 1/15 `[ipotesi]`). Con `pm` = 1/15 nessuno dei 15 geni è scelto con probabilità (14/15)^15 = 0,355: cambia solo il passo e il figlio ha lo stesso hash del genitore. Se ammetterlo, o richiedere almeno un gene mutato, lo decide E3.
+4. **Composizione degli operatori.** Probabilità di incrocio, mutazione del figlio dopo l'incrocio, numero di figli per coppia, dimensione della popolazione e selezione: E3.
+5. **Formato di salvataggio.** Che contenga geni e passo è deciso (Q10); se salvare `ρ` o `τ2`, e una versione dei limiti separata da `schema` (il limite ln 50 cambierà dopo R6), lo decide E2, con R6 per il limite.
+6. **Tetto dei cicli di nuova estrazione.** La nuova estrazione di un gene e il ciclo di V6 non hanno un numero massimo di giri: nelle prove un gene ha chiesto al più 20 estrazioni e V6 al più 24 giri, e gli script hanno un tetto di sicurezza di 1000000 di giri, mai raggiunto. Se mettere un tetto, e che cosa fare quando si raggiunge, lo decidono E2 ed E3.
+7. **Ricalcolo dei W_i.** Il limite alto della memoria e quindi i W_i si ricalcolano dall'avvio di R6, prima di E3 (Q8); lo fa chi prepara E3, con R6. Per ottenere gli stessi numeri: gli script prendono come mediana l'elemento `n/2` (contando da 0) dei valori ordinati (`ref/scales-rho.mjs`), e la verifica indipendente ha ricostruito la serie sintetica del catalogo (5.5) in Python con la variante di Box-Muller che usa anche il secondo valore, il seno.
+
 ## 11. Scelte di Luca e Simone
 
-Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra il 9 e il 17 dicembre 2026, nello stesso ordine di «In breve» (prima Q5 e Q6, che decidono la forma dei geni). Sette confermano la proposta dell'autore (Q1, Q2, Q3, Q4, Q5, Q6, Q11), alcune con precisazioni; quattro se ne discostano (Q7, Q8, Q9, Q10). Per ognuna: la scelta, il motivo dato nelle risposte e le opzioni non scelte, una riga ciascuna. Le tabelle delle opzioni preparate per la scelta sono nella storia del documento (commit `dea3dcb`).
+Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra il 9 e il 17 dicembre 2026, nello stesso ordine di «In breve» (prima Q5 e Q6, che decidono la forma dei geni). Sette confermano la proposta dell'autore (Q1, Q2, Q3, Q4, Q5, Q6, Q11), alcune con precisazioni; quattro se ne discostano (Q7, Q8, Q9, Q10). Per ognuna: la scelta, il motivo dato nelle risposte (dove le risposte non ne danno, quello della proposta, segnato `[lettura L12]`) e le opzioni non scelte, una riga ciascuna. Le regole che le risposte non fissano sono in [10.1](#101-letture-dellautore-da-confermare). Le tabelle delle opzioni preparate per la scelta sono nella storia del documento (commit `dea3dcb`).
 
 **Q5 — Soglie e scala comune** (4.2; esempio in [12.3](#123-q5-soglie-e-scala-comune)). **Scelta (a):** centro `b`, soglie `b + 1` e `b - 1`, 15 geni, nessuna scala comune. *Motivo:* le alternative a due soglie libere aggiungono complessità e casi degeneri da gestire, senza un vantaggio reale; se R4 introducesse termini in unità assolute, si passerà a due soglie libere con un nuovo schema.
 - (b) due soglie libere mai rinormalizzate: 16 geni, la scala diventa un passo di mutazione nascosto.
@@ -787,7 +821,7 @@ Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra i
 **Q1 — Azioni senza segnali** (3.2; esempio in [12.5](#125-q1-decisioni-senza-segnali)). **Scelta (a), con `b` in [-2, 2]** invece di [-5, 5]. *Motivo:* le azioni di default restano permesse; l'intervallo più stretto dà un passo di mutazione più fine su `b` (0,2 invece di 0,5), una popolazione iniziale meno sbilanciata ed evita sbilanciamenti molto forti.
 - (b) `b` in [-1, 1]: senza segnali sempre `hold`.
 
-**Q7 — Le due memorie** (3.1; esempio in [12.6](#126-q7-due-memorie-vicine)). **Scelta:** il gene `ρ` = ln(rapporto tra le due memorie) sostituisce `τ2`, con `ρ` in [ln 2, ln 10]; il decodificatore calcola `τ2 = τ1 + ρ`; vincolo `τ1 + ρ ≤ ln 50`; hash sulle memorie decodificate. *Motivo:* il minimo 2 esclude le coppie quasi identiche e ammette ancora il MACD 12/26 (rapporto 2,27); la veloce è la prima per costruzione e lo scambio delle due distanze non serve più; i geni restano 15 e forma canonica e vettori di prova non cambiano.
+**Q7 — Le due memorie** (3.1; esempio in [12.6](#126-q7-due-memorie-vicine)). **Scelta:** il gene `ρ` = ln(rapporto tra le due memorie) sostituisce `τ2`, con `ρ` in [ln 2, ln 10]; il decodificatore calcola `τ2 = τ1 + ρ`; vincolo `τ1 + ρ ≤ ln 50`; hash sulle memorie decodificate, con lo schema `lin7-a1-v1` invariato (lettura L1). *Motivo:* il minimo 2 esclude le coppie quasi identiche e ammette ancora il MACD 12/26 (rapporto 2,27); la veloce è la prima per costruzione e lo scambio delle due distanze non serve più; i geni restano 15 e forma canonica e vettori di prova non cambiano.
 - (a) lenta almeno il doppio della veloce come margine tra due geni `τ`: scambio e rifiuto negli operatori.
 - (b) nessun margine: velocità quasi uguali ammesse.
 - (c) un altro rapporto minimo come margine (per esempio 1,25 o 4).
@@ -797,28 +831,28 @@ Le undici risposte, concordate tra Luca e Simone nei commenti al documento tra i
 - (b) limiti per ingresso: memorie diverse per ingressi diversi già ora.
 - (c) limite alto subito dall'avvio di R6: R6 non c'è ancora.
 
-**Q9 — Incrocio** (5.3; esempio in [12.8](#128-q9-figli-di-un-incrocio)). **Scelta (b):** gene per gene, con controllo di validità prima della valutazione; se il figlio non è valido si rifanno le estrazioni, al più N volte, poi si copia un genitore; il passo del figlio è la media geometrica di quelli dei genitori. *Motivo:* con il gene `ρ` l'unico vincolo che può mancare è `τ1 + ρ ≤ ln 50`; in E3 si misura quanti figli migliorano sui genitori, e se fossero pochi si confronta con l'incrocio per blocchi.
+**Q9 — Incrocio** (5.3; esempio in [12.8](#128-q9-figli-di-un-incrocio)). **Scelta (b):** gene per gene, con controllo di validità prima della valutazione; se il figlio non è valido si rifanno le estrazioni, al più N volte, poi si copia un genitore (quale e con quale passo: letture L6 e L7); il passo del figlio è la media geometrica di quelli dei genitori. *Motivo:* con il gene `ρ` l'unico vincolo che può mancare è `τ1 + ρ ≤ ln 50`; in E3 si misura quanti figli migliorano sui genitori, e se fossero pochi si confronta con l'incrocio per blocchi.
 - (a) per blocchi (ogni peso con la sua memoria, le due distanze insieme): nessun figlio da controllare, ma nessuna combinazione nuova di memorie.
 - (c) intermedio, con lo stesso peso α per tutti i geni: la media restringe la popolazione verso il centro.
 
-**Q10 — Mutazione** (5.3; esempio in [12.9](#129-q10-una-mutazione-vicino-al-bordo)). **Scelta:** passo gaussiano, quindi con direzione casuale; un valore che esce dall'intervallo, o dal vincolo `τ1 + ρ ≤ ln 50`, si estrae di nuovo finché rientra (nuova estrazione confermata da Luca il 2026-12-17); passo come meta-gene auto-adattivo, uno per genoma, frazione dell'intervallo di ciascun gene, mutato in modo log-normale con un limite minimo e uno massimo, salvato con il genoma ed escluso dall'hash. *Motivo:* direzione casuale, nessun valore fermo sul bordo, un passo che l'evoluzione regola da sola.
+**Q10 — Mutazione** (5.3; esempio in [12.9](#129-q10-una-mutazione-vicino-al-bordo)). **Scelta:** passo gaussiano, quindi con direzione casuale; un valore che esce dall'intervallo, o dal vincolo `τ1 + ρ ≤ ln 50`, si estrae di nuovo finché rientra (nuova estrazione confermata da Luca il 2026-12-17); passo come meta-gene auto-adattivo, uno per genoma, frazione dell'intervallo di ciascun gene, mutato in modo log-normale con un limite minimo e uno massimo, salvato con il genoma ed escluso dall'hash. *Motivo:* direzione casuale; gli altri due motivi, nessun valore fermo sul bordo e un passo che l'evoluzione regola da sola, sono dell'autore `[lettura L12]`. Come si applica la regola al passo e a V6: letture L8-L10.
 - (a) della proposta iniziale, gaussiana al 5 % fisso con riflessione al bordo.
 - (b) uniforme ±5 % con saturazione al bordo, come Consilium: valori fermi sul bordo.
 - (c) polinomiale limitata: il passo si accorcia vicino al bordo.
 - Troncamento sul bordo, discusso nei commenti: scartato.
 
-**Q2 — Numeri del `Trader`** (capitolo 8; perché non c'è un esempio: [12.10](#1210-q2-nessun-esempio)). **Scelta (a):** fino alle decisioni di R4 (e di R5 per la quota investita), E2 usa costanti dichiarate provvisorie. *Motivo e note:* sono numeri delle equazioni di decisione; da valutare una prima fase con stop loss e take profit disattivati, per misurare il segnale da solo, e la regolazione a posteriori di questi parametri sui genomi migliori.
+**Q2 — Numeri del `Trader`** (capitolo 8; perché non c'è un esempio: [12.10](#1210-q2-nessun-esempio)). **Scelta (a):** fino alle decisioni di R4 (e di R5 per la quota investita), E2 usa costanti dichiarate provvisorie. *Motivo e note:* sono numeri delle equazioni di decisione; che stiano nella versione del decodificatore è la lettura L2; da valutare una prima fase con stop loss e take profit disattivati, per misurare il segnale da solo, e la regolazione a posteriori di questi parametri sui genomi migliori.
 - (b) geni già ora: 18 geni.
 - (c) costanti definitive già ora, nella versione del decodificatore.
 
-**Q3 — Genomi quasi uguali** (7.4; esempio in [12.11](#1211-q3-due-genomi-quasi-uguali)). **Scelta (a):** solo hash esatto. *Motivo:* nessuno aggiunto nelle risposte; quello della proposta: basta sapere quali genomi sono certamente uguali.
+**Q3 — Genomi quasi uguali** (7.4; esempio in [12.11](#1211-q3-due-genomi-quasi-uguali)). **Scelta (a):** solo hash esatto. *Motivo:* nessuno aggiunto nelle risposte; quello della proposta: basta sapere quali genomi sono certamente uguali `[lettura L12]`.
 - (b) in più una chiave di quasi-duplicato a 24 bit di frazione: unisce anche genomi che decidono diversamente.
 - (c) geni su una griglia di interi: operatori a passi.
 
 **Q4 — Impronta delle decisioni** (7.4; esempio in [12.12](#1212-q4-genomi-che-non-decidono-mai)). **Scelta (a):** nessuna impronta in R3. *Motivo:* decisioni uguali sui dati di valutazione non bastano per trattare due genomi come duplicati: su dati nuovi possono decidere diversamente, e questa diversità ha valore, per esempio in un uso «a consenso» di più genomi buoni. *Nota per E3:* un controllo automatico «stesso hash ⇒ stesse decisioni», sulle decisioni della valutazione, senza simulazioni in più.
 - (b) impronta su un insieme di prova fisso: una simulazione in più per genoma.
 
-**Q11 — Scrittura dei numeri nell'hash** (7.2; esempio in [12.13](#1213-q11-lo-stesso-genoma-in-node-e-in-python)). **Scelta (a):** scrittura esadecimale dei 64 bit di ciascun numero. *Motivo:* nessuno aggiunto nelle risposte; quello della proposta: il testo è uguale in Node e in Python per costruzione.
+**Q11 — Scrittura dei numeri nell'hash** (7.2; esempio in [12.13](#1213-q11-lo-stesso-genoma-in-node-e-in-python)). **Scelta (a):** scrittura esadecimale dei 64 bit di ciascun numero. *Motivo:* nessuno aggiunto nelle risposte; quello della proposta: il testo è uguale in Node e in Python per costruzione `[lettura L12]`.
 - (b) decimale secondo RFC 8785, con una funzione Python dedicata: leggibile, ma un suo errore darebbe hash diversi senza messaggio.
 
 ## 12. Esempi per le scelte
@@ -917,7 +951,7 @@ La tabella ha una riga per giorno: il punteggio e la decisione con ciascun `b`.
 
 ### 12.6 Q7 due memorie vicine
 
-Sul gradino, la distanza veloce `x1` con età media 1 e la lenta `x2` con `ρ` = ln 2, ln 4 e ln 10, cioè età media 2, 4 e 10: i tre estremi e il centro di quello che il gene ammette con questa veloce. Il genoma Z3 (`w1` = 40, `w2` = -40, gli altri pesi 0, `b` = 0) guarda solo la differenza tra le due distanze: il suo punteggio arriva al più a -0,73 con rapporto 2, a -1,48 con 4 e a -2,37 con 10 (giorno 6), quindi vende in 0, 5 e 7 giorni su 10. Un rapporto 1,25 (`ρ` = 0,2231) non si può scrivere: il gene parte da ln 2 = 0,6931. La memoria veloce più lunga è 25 barre con rapporto 2 e 5 barre con rapporto 10. La tabella ha una riga per giorno e una colonna per memoria; ogni cella è il valore dell'ingresso.
+Sul gradino, la distanza veloce `x1` con età media 1 e la lenta `x2` con `ρ` = ln 2, ln 4 e ln 10, cioè età media 2, 4 e 10: i tre estremi e il centro di quello che il gene ammette con questa veloce. Il genoma Z3 (`w1` = 40, `w2` = -40, gli altri pesi 0, `b` = 0) guarda solo la differenza tra le due distanze: il suo punteggio arriva al più a -0,73 con rapporto 2, a -1,48 con 4 (giorno 5) e a -2,37 con 10 (giorno 6), quindi vende in 0, 5 e 7 giorni su 10. Un rapporto 1,25 (`ρ` = 0,2231) non si può scrivere: il gene parte da ln 2 = 0,6931. La memoria veloce più lunga è 25 barre con rapporto 2 e 5 barre con rapporto 10. La tabella ha una riga per giorno e una colonna per memoria; ogni cella è il valore dell'ingresso.
 
 | giorno | x1, eta' media 1 | x2, eta' media 2 (rho = ln 2) | x2, eta' media 4 (rho = ln 4) | x2, eta' media 10 (rho = ln 10) |
 |---|---|---|---|---|
@@ -959,7 +993,7 @@ Due genitori validi: Z13 con le due distanze di età media 1 e 8 (`τ1` = 0, `ρ
 | 3 | Z14 | Z13 | 10,00 | 80,00 | 8,00 | no: nuove estrazioni |
 | 4 | Z14 | Z14 | 10,00 | 40,00 | 4,00 | sì |
 
-- **Il controllo.** Il figlio 3 ha una lenta di età media 80, oltre il limite 50: si rifanno le estrazioni. Ogni estrazione dà il figlio 3 con probabilità 0,25, quindi tutte le 21 estrazioni (N = 20 `[ipotesi]`) falliscono con probabilità 0,25 alla 21ª potenza, meno di un miliardesimo, e solo allora si copia il primo genitore.
+- **Il controllo.** Il figlio 3 ha una lenta di età media 80, oltre il limite 50: si rifanno le estrazioni. Ogni estrazione dà il figlio 3 con probabilità 0,25, quindi tutte le 21 estrazioni (N = 20 `[ipotesi]`) falliscono con probabilità 0,25 alla 21ª potenza, meno di un miliardesimo, e solo allora si copia il primo genitore `[lettura L6]`.
 - **Combinazioni nuove.** Il figlio 2 ha una lenta di età media 4, che nessuno dei due genitori aveva: con `ρ` il rapporto passa da un genitore all'altro e la lenta segue la veloce.
 - **Peso e memoria separati.** Nei figli 3 e 4, se gli altri geni vengono da Z13, il peso `w1` = 100, che in Z13 stava con l'età media 1, finisce con la veloce di età media 10 di Z14.
 - **Passo.** Il passo del figlio è √(0,02 × 0,08) = 0,0400.
@@ -968,14 +1002,14 @@ Non scelte: l'incrocio per blocchi dava solo i figli 1 e 4 (ogni peso con la sua
 
 ### 12.9 Q10 una mutazione vicino al bordo
 
-Un `τ` vicino al bordo alto: 3,8 (età media 44,7), con il bordo a ln 50 = 3,9120 e il passo 0,2303 (passo iniziale 0,05 `[ipotesi]`); 100000 mutazioni (seme 1216). Un passo con `z` = 1,5 arriva a 4,1454, fuori: si estrae di nuovo, e `z` = 0,3 dà 3,8691. La tabella ha una sola riga: quante prime estrazioni escono, quante estrazioni servono, quanti valori finiscono sul bordo o vicino e lo spostamento medio.
+Un `τ` vicino al bordo alto: 3,8 (età media 44,7), con il bordo a ln 50 = 3,9120 e il passo 0,2303 (passo iniziale 0,05 `[ipotesi]`); 100000 mutazioni (seme 1216), tutte con il passo rimasto 0,05 (`z` = 0 sul passo, che nel pseudocodice muta prima dei geni). Un passo con `z` = 1,5 arriva a 4,1454, fuori: si estrae di nuovo, e `z` = 0,3 dà 3,8691. La tabella ha una sola riga: quante prime estrazioni escono, quante estrazioni servono, quanti valori finiscono sul bordo o vicino e lo spostamento medio.
 
 | prima estrazione fuori | estrazioni in media | estrazioni al massimo | valori esattamente su ln 50 | valori a meno di 0,01 da ln 50 | spostamento medio |
 |---|---|---|---|---|---|
 | 31,44 % | 1,456 | 10 | 0,00 % | 2,27 % | 0,1485 |
 
-- **Il vincolo `τ1 + ρ ≤ ln 50`.** Z15 ha `τ1` = 3 (età media 20,09) e `ρ` = 0.875 (rapporto 2,40): la lenta ha età media 48,18, vicino al limite. Una mutazione di `ρ` con `z` = 1,0 dà 0,9555 e la somma 3,9555, oltre 3,9120: si estrae di nuovo la coppia, `τ1` con `z` = -0,5 dà 2,8849 e `ρ` con `z` = 0,2 dà 0,8911. Il figlio ha età medie 17,90 e 43,64.
-- **Il passo auto-adattivo.** Prima dei geni cambia il passo: 0,05 con `z` = 1 diventa 0,0647, con `z` = -1 0,0386, sempre tra 0,005 e 0,2 `[ipotesi]`.
+- **Il vincolo `τ1 + ρ ≤ ln 50`.** Z15 ha `τ1` = 3 (età media 20,09) e `ρ` = 0.875 (rapporto 2,40): la lenta ha età media 48,18, vicino al limite. Una mutazione di `ρ` con il passo rimasto 0,05 (`z` = 0 sul passo) e `z` = 1,0 dà 0,9555 e la somma 3,9555, oltre 3,9120: si estrae di nuovo la coppia `[lettura L10]`, `τ1` con `z` = -0,5 dà 2,8849 e `ρ` con `z` = 0,2 dà 0,8911. Il figlio ha età medie 17,90 e 43,64.
+- **Il passo auto-adattivo.** Prima dei geni cambia il passo `[lettura L9]`: 0,05 con `z` = 1 diventa 0,0647, con `z` = -1 0,0386, sempre tra 0,005 e 0,2 `[ipotesi]`.
 
 Non scelte, con l'età media fino a 100 della proposta iniziale: la riflessione lasciava lo 0,00 % dei valori sul bordo e il 2,80 % a meno di 0,01; la saturazione di Consilium il 30,03 % esattamente sul bordo; la polinomiale limitata non usciva mai e ne lasciava il 3,91 % vicino al bordo.
 
@@ -1026,7 +1060,7 @@ Una riga per termine, con il significato usato in questo documento.
 | Consilium | il simulatore da cui viene il genoma attuale e il codice dell'algoritmo genetico |
 | DEAP, pymoo | due librerie Python di algoritmi evolutivi, citate per gli operatori |
 | decodificatore | la regola che trasforma i geni in decisioni (formule, ordine della somma, confronti) |
-| duplicato | genoma con lo stesso hash di un altro: con la codifica scelta decide sempre allo stesso modo (valutato dallo stesso programma); con le due soglie libere quasi sempre (7.1) |
+| duplicato | genoma con lo stesso hash di un altro: con la codifica scelta decide sempre allo stesso modo (valutato dallo stesso programma; con le due soglie libere, non scelte, sarebbe stato quasi sempre, 7.1) |
 | EMA | media mobile esponenziale: `e = e * (1 - c) + x * c` |
 | `EMA0` | EMA avviata da zero invece che dal primo valore; usata in coppia, nel rapporto di due `EMA0` con lo stesso `c` (1.3) |
 | epica | il gruppo di ricerche (R2-R7) e implementazioni (E2, E3) per un genoma che non sia una macchina a stati (issue #4) |
@@ -1044,6 +1078,7 @@ Una riga per termine, con il significato usato in questo documento.
 | ingresso | numero calcolato ogni giorno dai prezzi e dai volumi passati, che entra nel punteggio |
 | isteresi | soglie diverse per entrare e per uscire, perché la decisione non oscilli da un giorno all'altro (R4) |
 | Koncorde | indicatore pubblicato da un autore indipendente (joapen, 2021) che la ricerca R7 (issue #23) proverà a riprodurre con il punteggio lineare |
+| lettura dell'autore | regola che le risposte di Luca e Simone non fissano, aggiunta dall'autore e da confermare; `[lettura Ln]` rimanda all'elenco di 10.1 |
 | log-normale | passo di mutazione gaussiano sul logaritmo di un numero, quindi moltiplicativo sul numero; così cambia il passo `σ` |
 | meta-gene | numero salvato con il genoma che non entra nelle decisioni ma guida gli operatori: qui il passo di mutazione `σ`, escluso dall'hash |
 | mantissa | le cifre binarie significative di un numero in virgola mobile; in binary64 un bit implicito più 52 bit di **frazione** |
