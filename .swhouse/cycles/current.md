@@ -1464,3 +1464,81 @@ Letti solo ora `out/examples-fictitious.md` e le parti di `ref/examples-fictitio
 **Decisione operativa (Luca, 2026-12-17):** registrare e riscrivere il documento in questo ciclo, con verifica indipendente, poi Step 11–12.
 
 **Prossimo passo:** riscrittura del documento secondo le risposte (BUILDER), verifica indipendente, poi Step 11 — EVOLUTION MASTER
+
+## Riscrittura secondo le scelte dell'Owner (BUILDER)
+
+**Data:** 2026-12-17. **Fonte delle decisioni:** `swarmtrader-r3-work/reviews/risposte-luca-simone-2026-12-17.md` e la sezione «Human Verification — 2026-12-17» qui sopra. Nessuna decisione riaperta.
+
+`docs/architecture/genome-encoding.md` ora descrive la codifica scelta come specifica per E2 ed E3; le alternative restano come traccia («non scelta», «proposta iniziale»).
+
+| Sezione | Cambiamento | Domanda |
+|---|---|---|
+| Introduzione, Percorso di lettura | il documento descrive la codifica scelta; rimando a `#11-scelte-di-luca-e-simone` | tutte |
+| In breve | riassunto della codifica scelta: geni e intervalli, vincoli, operatori, esempio G1, hash, tabella «Le undici scelte» | tutte |
+| 1.2, 1.4, 1.5 | simbolo `ρ` al posto di `δ`; `σ` è il passo meta-gene; righe `λ` e N; 1.4 misurato anche sull'intervallo scelto (7,2 %) e sulla somma `τ1 + ρ` (0 differenze); sigle V1-V6, Vs, Z1-Z15 | Q7, Q10 |
+| 2.1 | tabella dei geni: `b` in [-2, 2], `ρ` in [ln 2, ln 10] al posto di `τ2`, `τ` in [ln 0,5; ln 50], meta-gene `σ` | Q1, Q7, Q8, Q10 |
+| 2.2, 2.3 | «forma scelta»; costanti provvisorie del `Trader`; il passo non conta tra i geni; `ρ` irrilevante con `w2` = 0, solo la somma conta con `w1` = 0 | Q2, Q7 |
+| 3.1 | V2 diventa l'intervallo di `ρ` (rispettato per costruzione); nuovo V6 `τ1 + ρ ≤ ln 50`; Vs per il passo; lo scambio non serve più | Q7, Q10 |
+| 3.2 | limite alto 50, avvio 152 barre, W_i ricalcolati [300, 300, 19, 300, 36, 24, 22], limite noto dei pesi dichiarato | Q1, Q8 |
+| 4.1-4.3 | riga della codifica scelta e della proposta iniziale; «Scelta Q5», «Scelta Q6»; il gene `ρ` spiegato come riparametrizzazione adottata con i suoi costi | Q5, Q6, Q7 |
+| 5.1-5.3 | pseudocodice nuovo (inizializzazione con V6, incrocio gene per gene con N ripetizioni, mutazione log-normale del passo e nuova estrazione); prove rifatte; tabella degli operatori con le opzioni non scelte | Q9, Q10 |
+| 6 | S2, S3: la veloce è prima per costruzione, `ρ` ≥ ln 2 esclude S3 | Q7 |
+| 7.1 | forma canonica sulla forma decodificata, passo escluso; K dichiarata non producibile dai geni | Q7, Q10 |
+| 7.2 | schema `lin7-a1-v1` invariato (lettura dell'autore, vedi sotto); «Scelta Q11» | Q7, Q11 |
+| 7.3 | T1-T3 scritti anche come geni; T3 dichiarato fuori dagli intervalli scelti; righe ln 50 e ln 10 nella tabella esadecimale | Q1, Q7, Q8 |
+| 7.4 | stesso hash con passo diverso; controllo «stesso hash ⇒ stesse decisioni» in E3; «Scelta Q3», «Scelta Q4» | Q3, Q4, Q10 |
+| 8 | «Scelta Q2», costanti provvisorie | Q2 |
+| 9 | genomi riscritti con `ρ` e `σ`; Esempio 2 (incrocio) e 3 (mutazione) rifatti; Esempio 4 con le coppie a peso nullo | Q7, Q9, Q10 |
+| 10 | limiti aggiornati (limite 50 provvisorio, W_i al 14 %, parametri del passo) | Q8, Q10 |
+| 11 | «Scelte di Luca e Simone»: per ogni domanda scelta, motivo, opzioni non scelte in una riga | tutte |
+| 12 | ogni esempio dice che cosa fa la scelta; le opzioni non scelte in una riga; Z13-Z15 nuovi; dataset inventati invariati | tutte tranne Q2 |
+| Glossario | voci nuove (meta-gene, nuova estrazione, passo auto-adattivo, `ρ`, forma decodificata); riflessione, blocco, impronta marcate come non scelte | Q7, Q9, Q10 |
+
+**Conseguenze verificate (tutte da script):**
+
+- **Memoria veloce massima:** 25 barre con rapporto 2, 5 con rapporto 10; inizializzazione con 100000 genomi: `τ1` massimo 3,2112 (età media 24,81) (`out/check-ops-rho.md`).
+- **W_i:** [300, 300, 19, 300, 36, 24, 22] al centro età media 5; differenze da -14 % a +20 % rispetto ai W_i della proposta iniziale, più grandi delle «piccole differenze» attese nelle risposte; con 8 semi variano al più del 14 % (`out/scales-rho.md`).
+- **S2 e S4 con hash sulle memorie decodificate:** validi. Le coppie `w2` = 0 con `ρ` = ln 4 o ln 8 e `w1` = 0 con (`τ1`, `ρ`) = (0, ln 4) o (ln 2, ln 2) hanno lo stesso hash e punteggi uguali nei bit sul dataset inventato, sulla serie sintetica e su ENI; prova a campione su 200 coppie: 200 su 200 (`out/examples-rho.md`).
+- **Stesso hash con passo diverso:** G1 con passo 0,05 e 0,12, stesso hash e stesse decisioni; 200 coppie a campione con passo diverso, stesso hash.
+- **Limite noto dei pesi:** dichiarato in 3.2 e nel capitolo 10. La grandezza delle distanze varia di 17,5 volte tra età media 0,5 e 50; sulle memorie corte il peso massimo sposta il punteggio di 1,19-2,69 semi-ampiezze.
+- **Operatori:** 0 figli non validi su 100000 per inizializzazione, incrocio e mutazione. Incrocio: primo tentativo non valido 9674 volte su 100000, 0 copie del genitore. Mutazione: al più 17 estrazioni per gene con pm = 1/15. Nessun valore fermo sul bordo (`out/check-ops-rho.md`).
+
+**Hash e vettori di prova.** Nessun hash è cambiato in silenzio:
+
+- T1, T2, T3, G1, P2, G5 e S4 hanno gli stessi hash di prima. La forma canonica si calcola sulle memorie decodificate, e `τ1 + ρ` ridà esattamente il `τ2` di prima per G1 (0 + ln 4), P2 (1,2 + 1,3 = 2,5) e T3 (ln 0,5 + ln 2 = 0).
+- **T3 è fuori dagli intervalli scelti:** `b` = 2,5 viola Vb e `τ3` = ln 100 viola V1. È tenuto come vettore della scrittura e il documento lo dichiara (7.3).
+- H4 (`τ4` = 4,224, oltre ln 50) è tenuto come esempio di S1 per l'opzione non scelta Q5 b, ed è dichiarato.
+- Sono nuovi gli hash di F (Esempio 2) e M (Esempio 3), perché i genomi sono nuovi.
+- Ricalcolo indipendente in Python (`verify/lib.py`, decodifica in Python): 9 su 9 uguali (`out/check-rho.md`).
+
+**Letture dell'autore (risposte ambigue o non dette):**
+
+1. Lo schema `lin7-a1-v1` descrive il testo canonico, cioè la forma decodificata, quindi resta invariato. Il documento precedente legava la versione dello schema anche agli intervalli, e questo avrebbe cambiato tutti gli hash, contro «vettori invariati».
+2. Quando l'incrocio non trova un figlio valido, «copia un genitore» viene letto come copia del primo genitore, con il suo passo.
+3. Il passo che esce da [minimo, massimo] si estrae di nuovo, applicando a `σ` la regola Q10.
+4. Quando manca V6 nella mutazione, si estrae di nuovo la **coppia** (`τ1`, `ρ`). Se si estraggono di nuovo solo i geni mutati, la mutazione può non terminare: dal genitore d'angolo (`ρ` = ln 2, `τ1` = ln 25) resta violata dopo 100000 tentativi. Con la coppia, 10000 mutazioni su 10000 terminano, al più in 24 cicli.
+5. Nella mutazione si muta prima il passo e poi i geni, come nelle strategie evolutive.
+6. λ = 1/√15 e gli altri valori del passo sono provvisori e marcati `[ipotesi]`.
+
+**Script** (in `swarmtrader-r3-work/`; le uscite precedenti non sono state sovrascritte):
+
+- nuovi: `ref/genome-rho.mjs`, `ref/operators-rho.mjs`, `ref/scales-rho.mjs`, `ref/check-ops-rho.mjs`, `ref/check-q7-rho.mjs`, `ref/examples-rho.mjs`, `ref/examples-fictitious-rho.mjs` e `ref/check-rho.mjs`, con le uscite `out/*-rho.md` e `out/check-rho.md`;
+- adattati, con le versioni precedenti e le loro uscite in `ref/v1-prima-delle-scelte/` e `out/v1-prima-delle-scelte/`: `ref/check-doc.mjs`, `ref/check-examples-fictitious.mjs` e `ref/check-corrections.mjs`. A `check-corrections.mjs` è stata aggiunta solo una sezione in coda; le righe precedenti dell'uscita sono identiche.
+
+**Controlli:**
+
+| Controllo | Risultato |
+|---|---|
+| `node ref/check-doc.mjs`: capitolo 11 nuovo, «Scelta Qn», tabella «Le undici scelte», «In breve» al più 1500 parole, V1-V6, blocchi di geni `mem`/`sigma` | tutti PASS |
+| `node ref/check-examples-fictitious.mjs`: unione delle due uscite, riga «Non scelt…» per ogni domanda, rimandi dalla tabella di «In breve» e dal capitolo 11 | tutti PASS |
+| `node ref/check-corrections.mjs` | eseguito; uscita precedente identica, più la sezione nuova |
+| `node ref/check-rho.mjs`: 5 uscite identiche al ricalcolo, intervalli e parametri, 9 hash ricalcolati in Python, struttura | tutti PASS |
+| `npm test` | 40 su 40 |
+| `npm run archimate:check` | valido (33 elementi, 55 relazioni) |
+| recinti di codice | 32, pari |
+| `{{` / `{%` | 0 |
+| rimandi `](#…)` con la regola GFM | 28 su 28 risolti |
+
+**Parole:** «In breve» da 2425 a 1498 parole; documento da 21857 a 21821 parole. `last_verified` invariato.
+
+**Prossimo passo:** verifica indipendente (SCIENTIST) e lettura simulata
