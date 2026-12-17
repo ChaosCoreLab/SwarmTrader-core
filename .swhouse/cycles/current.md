@@ -1440,3 +1440,27 @@ Letti solo ora `out/examples-fictitious.md` e le parti di `ref/examples-fictitio
 **File toccati:** `docs/architecture/genome-encoding.md` e questo file (in coda); fuori dal repository `ref/examples-fictitious.mjs`, `ref/check-examples-fictitious.mjs` e le uscite in `out/`. Nessun commit, nessuna modifica a memoria, metriche, `docs/MAP.md`, board.
 
 **Prossimo passo:** decisioni dell'Owner su Q1–Q11, poi Step 11
+
+## Human Verification — 2026-12-17
+
+**Esecutore:** Luca (Owner), con Simone. **Oggetto:** scelta della codifica, risposte a Q1–Q11 di `docs/architecture/genome-encoding.md` (commit `dea3dcb`). **Esito:** tutte le undici domande hanno una risposta, concordata tra Luca e Simone nei commenti al documento tra il 9 e il 17 dicembre 2026. Il resoconto completo, con le note per l'autore, è nel doc «R3 – Risposte alle domande Q1-Q11 sulla codifica del genoma» (https://claude.ai/artifact/P8UhWmDNXe2Mw9cpRRRrHc). Criterio generale: partire con un genoma semplice e arricchirlo solo quando l'evoluzione non riesce più a migliorare.
+
+| Domanda | Scelta | Rispetto alla proposta |
+|---|---|---|
+| Q5 Soglie | (a) centro `b`, soglie `b ± 1`, 15 geni; se R4 introduce termini in unità assolute, due soglie libere con un nuovo schema | Confermata |
+| Q6 Memoria | (a) `τ` = ln(età media) | Confermata |
+| Q1 Azioni senza segnali | (a), con `b` in [−2, 2] invece di [−5, 5] | Confermata, intervallo ristretto |
+| Q7 Due memorie | gene `ρ` = ln(rapporto tra le memorie) al posto di `τ2`, `ρ` in [ln 2, ln 10]; il decodificatore calcola `τ2 = τ1 + ρ`; scambio non più necessario; hash sulle memorie decodificate `τ1`, `τ2`; vincolo `τ1 + ρ ≤` limite alto | Diversa |
+| Q8 Limiti | (a), età media da 0,5 a 50 barre (`τ` in [ln 0,5, ln 50]), limite provvisorio da ricalcolare dall'avvio di R6 prima di E3; W_i da ricalcolare; `b` come Q1 | Diversa (limite alto) |
+| Q9 Incrocio | (b) gene per gene, con controllo di validità; figlio non valido → nuove estrazioni al più N volte, poi copia di un genitore; passo del figlio = media geometrica di quelli dei genitori | Diversa |
+| Q10 Mutazione | passo gaussiano; valore fuori intervallo (anche per `τ1 + ρ ≤` limite alto) → **nuova estrazione** finché rientra (confermata da Luca il 2026-12-17 sul commento aperto, troncamento scartato); passo come meta-gene auto-adattivo per genoma (frazione dell'intervallo, mutazione log-normale, limiti min e max), salvato con il genoma ed escluso dall'hash | Diversa |
+| Q2 Numeri del `Trader` | (a) costanti provvisorie in E2 fino a R4 (e R5 per la quota); da valutare una fase con stop loss e take profit disattivati e una regolazione a posteriori sui genomi migliori | Confermata, con note |
+| Q3 Genomi quasi uguali | (a) solo hash esatto | Confermata |
+| Q4 Impronta delle decisioni | (a) nessuna impronta in R3; decisioni uguali sui dati di valutazione non bastano per dire duplicati | Confermata, con nota per E3 |
+| Q11 Numeri nell'hash | (a) esadecimale dei 64 bit | Confermata |
+
+**Note:** le quattro risposte diverse (Q7–Q10) richiedono di riscrivere parti del documento: «In breve», 2.1, 3.1, 3.2, 5.1, 5.2, 7.1, 9 e 12 (tabella «Sezioni da riscrivere» del doc delle risposte). Numero dei geni (15) e formato del testo canonico invariati. Indicazioni per R4, R5, R6, E2 ed E3 nel doc delle risposte.
+
+**Decisione operativa (Luca, 2026-12-17):** registrare e riscrivere il documento in questo ciclo, con verifica indipendente, poi Step 11–12.
+
+**Prossimo passo:** riscrittura del documento secondo le risposte (BUILDER), verifica indipendente, poi Step 11 — EVOLUTION MASTER
