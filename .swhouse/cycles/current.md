@@ -61,3 +61,10 @@ Il ciclo 012 ha fissato la codifica del genoma a punteggio lineare (`memory/deci
 **Esecuzione:** gli Step 2–11 sono assegnati a sub-agent nuovi quando l'operatore lo chiede; lo Step 12 aspetta la scelta di Luca (AC dell'issue). Il track, gli step omessi e lo stato si riportano a commento di #8.
 
 **Prossimo step:** Step 2 — PRODUCT OWNER
+
+### Risposte dell'operatore alle domande dello Step 1 (2026-12-20)
+
+1. **Più posizioni ammesse.** Le equazioni valgono anche per acquisti ripetuti che accumulano posizioni, come fa oggi il `Trader` di Consilium (ogni «buy» investe la quota del capitale libero e apre una posizione; «sell» le chiude tutte).
+2. **Due livelli di `Trader`.** R4 studia anche regole che richiedono un `Trader` esteso (vendite parziali, quota legata al segnale, stop mobili, uscite a tempo), ma la proposta ha un **livello base** compatibile con il `Trader` vendorizzato così com'è. Il **livello evoluto** contiene il livello base come caso particolare: con le estensioni spente dà esattamente le stesse decisioni. Si valuta dopo il livello base, con i costi dichiarati (un `Trader` esteso anche in Consilium per E3, evoluzioni separate per ciascun `Trader`, parità di E6 sul livello base, tipo di `Trader` nella versione del decodificatore secondo la lettura L2 di R3). Il codice vendorizzato non si modifica: un `Trader` esteso è un componente nuovo.
+
+Scopo: permettere il confronto con Consilium e con il genoma FSM sul `Trader` di oggi (E4, E6) e, in seguito, la misura del guadagno di un `Trader` più evoluto. Da portare allo Step 2 come vincoli del criterio di accettazione.
