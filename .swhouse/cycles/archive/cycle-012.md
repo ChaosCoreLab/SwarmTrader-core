@@ -2,7 +2,7 @@
 cycle: 012
 status: closed
 closed: 2026-12-17
-decision: DEFERRED
+decision: ACCEPTED
 opened: 2026-11-14
 problem: "Non è definito che cosa sia un gene nel genoma a punteggio lineare con i 7 ingressi scelti in R2, come si incrociano e mutano i genomi rispettando i vincoli di validità, né come riconoscere due genomi uguali: serve una specifica della codifica con esempi (issue #7, epica #4)"
 track: M
@@ -1935,3 +1935,12 @@ Adattati: `check-doc.mjs` (limite di «In breve» 1650; intestazione della tabel
 
 ---
 *Cycle 012 closed by ARBITER — 2026-12-17 (DEFERRED)*
+
+## Human Verification - 2026-12-20 (github-pages, NRC-H03)
+
+**Performed by:** Luca (operator); controlli automatici eseguiti da Claude (sessione OpenCode)
+**Target:** github-pages - pagina `/docs/architecture/genome-encoding/` (condizione per la rivalutazione dello Step 12; NRC-H03)
+**Result:** VERIFIED
+**Notes:** dopo il merge della PR #24 in `main` (merge `9604b94`, 2026-12-20 11:11 UTC; review `APPROVED` di `simpego81`) il workflow "Deploy GitHub Pages" e' terminato `success` (run 50617632555, `headSha` `9604b942918d94567bb31cfbffdc6aaf766ab736`). La pagina risponde 200; 0 aperture Liquid (`{{`, `{%`); titolo "Codifica del genoma a punteggio lineare" presente 4 volte; hash di G1 `29ae884bca99df08a94d0a4b018d12f1577f65415d169ef216c4404c63440a0d` presente 2 volte (in «In breve» e in 7.3); voce di menu presente. L'operatore ha comunicato l'esito positivo della verifica visiva della pagina pubblicata (NRC-H03, 1280 e 390 px); il dettaglio punto per punto non e' stato riportato nel file.
+
+Con la condizione VERIFIED, lo stato del ciclo passa a `ACCEPTED`. L'issue #7 passa a Done.

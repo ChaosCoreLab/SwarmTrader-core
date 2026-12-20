@@ -1,9 +1,9 @@
 version: 1
-last_updated: 2026-12-17
+last_updated: 2026-12-20
 total_cycles: 12
 cycles_by_status:
-  decided: 11
-  deferred: 1
+  decided: 12
+  deferred: 0
   escalated: 0
 # Cycle 001: DEFERRED 2026-09-28, reopened ACCEPTED WITH CONDITIONS 2026-09-29 (C1, resolved cycle 002).
 # Cycle 002: Track S, resolved C1, ACCEPTED 2026-09-29; O1/O2 accepted as known limits.
@@ -16,7 +16,7 @@ cycles_by_status:
 # Cycle 009: Track M, strategy contract between the replay engine and the genome (epic #4, E1), DEFERRED 2026-10-12, ACCEPTED 2026-10-18 (PENDING_HUMAN resolved: Pages deploy green after merge of PR #18; published app verified with Playwright — snapshot, replay, ledger).
 # Cycle 010: Track M, research R1 genome forms review and extended guide (issue #5), DEFERRED 2026-10-18, ACCEPTED 2026-10-18 (form chosen: linear score; PENDING_HUMAN resolved: Pages build of review and guide verified, NRC-H03 passed at 1280 and 390 px).
 # Cycle 011: Track M, research R2 indicators catalog for the linear-score genome (issue #6), DEFERRED 2026-11-09, ACCEPTED 2026-11-14 (7 inputs chosen by Luca; PENDING_HUMAN resolved: Pages build of the catalog verified after merge of PR #22, NRC-H03).
-# Cycle 012: Track M, research R3 encoding of the linear-score genome (issue #7), DEFERRED 2026-12-17 (Q1-Q11 chosen by Luca and Simone, readings L1-L12 confirmed; PENDING_HUMAN = Pages build of the encoding document after merge to main, NRC-H03). 33 days elapsed (2026-11-14 to 2026-12-17), about 30 of them waiting for the Owner's choices; about 3 days of work.
+# Cycle 012: Track M, research R3 encoding of the linear-score genome (issue #7), DEFERRED 2026-12-17, ACCEPTED 2026-12-20 (Q1-Q11 chosen by Luca and Simone, readings L1-L12 confirmed; PENDING_HUMAN resolved: Pages build of the encoding document verified after merge of PR #24, NRC-H03 passed at 1280 and 390 px). 33 days elapsed (2026-11-14 to 2026-12-17), about 30 of them waiting for the Owner's choices; about 3 days of work.
 # average_cycle_duration_days recomputed 2026-12-17 over cycles 001-012: calendar days counted inclusively from `opened` to `closed` in the archive front matter (same-day cycle = 1, as for cycles 001-003); sum 82 / 12. Without cycle 012: 4.4. The value had not been recomputed since cycle 005 (1.8).
 average_cycle_duration_days: 6.8
 memory_entries:
