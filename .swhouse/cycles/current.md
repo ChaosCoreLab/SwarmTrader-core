@@ -584,3 +584,13 @@ Gli Step 3-4 hanno ragionato sulle regole come funzioni del punteggio e hanno mi
 **Step 6 (DESTROYER) omesso per track** (Step 1): i casi limite sono nella sezione «Casi limite» qui sopra.
 
 **Prossimo step:** Step 7 — BUILDER
+
+### Risposte dell'operatore alle domande dello Step 5 (2026-12-20)
+
+Poste dal Coordinator prima dello Step 7 perché cambiano la struttura del livello base (lezione del ciclo 012, proposta P1).
+
+- **Q-L1 — adattatore: `Trader` esteso.** Un componente della strategia che scrive campi pubblici del `Trader` vendorizzato (quota, stop delle posizioni aperte, stato per annullare un acquisto in attesa) **non** conta come «`Trader` così com'è»: è un modo di realizzare il livello evoluto, con tutti i costi di AC-04.
+- **Q-L2 — stato della strategia: ammesso solo nel livello evoluto.** Il **livello base resta senza stato** (regola di oggi, coerente con Q2 di R1: memoria solo negli indicatori, nessuno stato di portafoglio fornito dal motore). Il numero di posizioni aperte (R-C', R-C) e la memoria della strategia (punteggio precedente, contatori) sono ammessi **solo nel livello evoluto**, come estensioni che si spengono. Q2 di R1 non cambia per il livello base.
+- **CAGR in millisecondi (F-code-7, M-3): nota su R5 (#9).** Nessuna issue nuova; il fatto resta anche nel documento di R4 (capitolo 10) e nella memoria del ciclo.
+
+Vincoli per lo Step 7: proposta del livello base = regola a due soglie di oggi (R-A) sul `Trader` vendorizzato, 15 geni, senza stato; R-C', R-C, adattatore e le altre estensioni nel livello evoluto, ciascuna con il valore che la spegne e una riduzione esatta controllata da uno script che può fallire (A-2).
