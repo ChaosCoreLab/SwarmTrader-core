@@ -335,3 +335,148 @@ Due livelli: (i) **esempi di regola** su un punteggio dato (serie di `s_t` scrit
 **Confidence:** Medium-High — i fatti sul `Trader` sono letti sul codice e misurati con il `Trader` vendorizzato (accumulo, ordine pendente, FSM fino a 3 posizioni); restano da verificare allo Step 7 lo spegnimento esatto di stop e take profit, l'assenza di true range nullo su ENI e la prova di contenimento, e allo Step 4 le fonti di letteratura.
 
 **Prossimo step:** Step 4 — EXPLORER
+
+## Step 4 — EXPLORER: Generate Alternatives
+
+**Agent:** claude-opus-5-5 (subagent)
+**Confidence:** N/A (fase divergente: la fattibilità non si valuta qui)
+**Assunzioni:** letti oggi gli Step 1-3 di questo file (risposte di Luca del 2026-12-20, AC-01 … AC-18, «Spazio delle scelte», «Passaggio allo Step 4» punti 1-5, tutti coperti sotto); `software-house-ai/agents/02-explorer.md`; lo Step 4 del ciclo 012 come modello; le memorie `decisions/2026-12-17-genome-encoding-lin7`, `2026-10-18-genome-form-linear-score`, `knowledge/consilium-trader-order-timing`, `consilium-holding-semantics`; `src/vendor/consilium/trader.js` (righe 12-17, 86-170, 321-448) e `portfolio.js` (righe 13-19, 190-300); `trader_v2.js` di Consilium `experiment/lb77` solo per `maxDays` e la quota per ordine (righe 112, 376, 390). Uso «estensione spenta» nel senso dello Step 3 (traccia uguale nei bit). Tecniche: Challenge, Analogies (economia delle opzioni reali, elettronica, apprendimento per rinforzo, gestione del rischio), Biomimicry (soglie di risposta degli insetti sociali, commutatore bistabile del lattosio, periodo refrattario del neurone), Provocation, Lateral Thinking. Confini: nessun rendimento (AC-01), niente fitness (R5) né lunghezza dell'avvio (R6).
+
+**Calcolo esplorativo dichiarato.** Uno script Node nella cartella persistente, `/home/luca/Workspace/swarmtrader-r4-work/ref/step4-explore.mjs` (uscita `out/step4-explore.txt`, appunti in `notes/step4-explorer.md`): importa in sola lettura `Trader` e `StockData` vendorizzati, decodificatore, ingressi e inizializzazione di R3 (`swarmtrader-r3-work/ref/`); genoma G1 di R3 e 100 genomi casuali validi (`init`, mulberry32, seme 4013); snapshot ENI letto solo dal repository; decisione dalla barra 1 (W1). Conta decisioni, acquisti, posizioni, chiusure; **nessun rendimento**. I numeri marcati `[esplorativo]` **non sono citabili nel documento**: vanno rifatti in `ref/` allo Step 7 se il Builder li usa.
+
+### Parte 1 — Approcci alternativi
+
+#### Alternativa 1 — Livello base = automa «dentro o fuori» (R-C con `N` = 1), non R-A (sfida la raccomandazione dell'Architect)
+**Tecnica:** Challenge («perché la parità chiede R-A?») e Analogies (regole evolute in letteratura).
+**Idea:** il livello base resta sul `Trader` vendorizzato invariato, ma la regola ignora un `buy` quando c'è già una posizione: `buy` se `n_t = 0` e `s_t > b + 1`; `sell` se `n_t > 0` e `s_t < b - 1`; altrimenti `hold`. È esattamente l'automa di Allen e Karjalainen: con stato «in» e segnale «sell» si esce, con «out» e «buy» si entra, negli altri due casi lo stato resta [X1]. Moody e Saffell scrivono che, con costi di transazione, il trader «deve avere informazione di stato interna» ed essere ricorrente, con la posizione precedente `F_{t-1}` come ingresso [X2]. Più posizioni restano **ammesse dal `Trader`** (risposta 1): la regola sceglie di non chiederle; `N` > 1 è il livello evoluto.
+**Che cosa cambia nei numeri `[esplorativo]`** (G1, costanti FSM `q` 0,99617, SL 0,5, TP 0,058):
+
+| Regola | `buy` decisi | acquisti eseguiti | eseguiti «da soli» (ordine pendente) | max posizioni | acquisti sotto la commissione minima |
+|---|---|---|---|---|---|
+| R-A livello | 364 | 190 | 8 | 3 | 84 |
+| R-B attraversamento | 175 | 149 | 15 | 3 | 55 |
+| R-C `N` = 1 | 103 | 103 | 0 | 1 | 0 |
+| R-E conferma `m` = 3 | 118 | 79 | 5 | 3 | 35 |
+| R-P pausa `k` = 5 (Alt. 5) | 136 | 129 | 5 | 3 | 36 |
+
+Con la quota FSM l'accumulo di R-A **non è un secondo investimento**: la seconda e la terza posizione comprano poche azioni col capitale avanzato e pagano la commissione minima di 2,95 € (stima: commissione 0,19 % sotto il minimo in 84 acquisti su 190). R-C `N` = 1 toglie esattamente questi acquisti «polvere» e gli acquisti eseguiti da un ordine pendente. Con quota 0,10 e stop spenti l'accumulo è vero: R-A arriva a **34 posizioni aperte** insieme su G1, mediana 40 sui casuali; R-C a 1.
+**Perché vale:** è la semantica delle regole evolute in letteratura [X1], toglie il caso E dello Step 3 (`hold` che compra) senza toccare il `Trader`, e non aggiunge geni (`N` costante, 15 geni; S1 conservata: `n_t` non si confronta con `s`).
+**Attenzione:** legge `n_t` (AC-05, contrasto con Q2 di R1 da decidere); S5 cambia classe (con pesi nulli e `b < -1` compra una volta e tiene, invece di comprare ogni barra); la semantica è diversa da quella del genoma FSM, che accumula fino a 3 posizioni.
+
+#### Alternativa 2 — Livello «1,5»: un adattatore che scrive i campi pubblici del `Trader` vendorizzato, invece di un `Trader` nuovo (sfida «evoluto = componente nuovo»)
+**Tecnica:** Lateral Thinking e Challenge.
+**Idea:** tre estensioni si ottengono **senza cambiare né sostituire** il codice vendorizzato, scrivendo campi che la strategia vede già (`this.trader`): (a) **quota per ordine**: prima di `trader.buy()` si scrive `trader.investmentQuota = q_t`, letta da `buyOperation` alla barra dopo (`trader.js` 372-373); (b) **stop mobile**: dopo `trader.update` si alza `position.stopLossPrice` delle posizioni aperte (il confronto è `min <= stopLossPrice`, `portfolio.js` 62-64); (c) **annullamento dell'ordine pendente**: dopo una decisione diversa da `buy`, `positionState` `BUYING` diventa `IDLE`. Non si ottengono così la vendita parziale né l'uscita a tempo di una sola posizione (`remove` chiude tutto, `portfolio.js` 207-242): quelle restano del `Trader` nuovo.
+**Numeri `[esplorativo]`:** con le tre estensioni spente (`κ` = 0 che **salta** il termine, `α` = 0, annullamento spento) 82 corse (41 genomi × 2 insiemi di costanti) hanno **0 tracce diverse e 0 barre diverse** dal `Trader` puro (traccia: stato, capitale in esadecimale, quantità, ingresso, stop e take profit delle posizioni aperte, numero di chiuse). Accese su G1: quota `q_t = clip(0,1 + 0,2 (s - θ+), 0,05, 0,5)` → acquisti eseguiti 363 → 336; stop mobile `α` = 1 con SL 0,1 → chiusure per stop 7 → 74; annullamento (costanti FSM) → acquisti «da soli» 8 → 0.
+**Perché vale:** il livello evoluto diventa una funzione della strategia, uguale in Consilium (dove `trader.js` e `portfolio.js` sono identici nei bit, Step 3), senza «evoluzioni separate per ciascun `Trader`» per queste tre estensioni (costo di AC-04 che si riduce).
+**Attenzione:** dipende da campi interni (`investmentQuota`, `stopLossPrice`, `positionState`) che il codice vendorizzato non promette; `getKey()` usa `stopLossPrice` (`portfolio.js` 117), quindi uno stop mobile cambia la chiave usata per filtrare stop e take profit nello stesso giorno (`portfolio.js` 280-283) `[ipotesi: innocuo perché chiave ricalcolata nello stesso passo, da verificare]`. Se conti come «`Trader` vendorizzato così com'è» è una decisione di Luca.
+
+#### Alternativa 3 — Esposizione obiettivo invece di azioni (principio primo diverso)
+**Tecnica:** Analogies (gestione di portafoglio con costi) e Provocation («la strategia non decide azioni, decide quanto tenere»).
+**Idea:** il punteggio dà una **frazione obiettivo** del patrimonio in azioni, `e*_t = g(s_t)`, e si scambia solo se l'esposizione corrente esce da una banda intorno all'obiettivo. Con costi proporzionali la politica ottima tiene la frazione in azioni dentro una regione di non scambio [X3]; con rendimenti prevedibili e costi si va «solo in parte» verso un portafoglio obiettivo [X4]. `buy`, `hold`, `sell` diventano conseguenze (`buy` se l'esposizione è sotto la banda, ecc.); la banda è la «banda morta» vera, distinta dalla zona di attesa di R-A.
+**Perché vale:** è l'unica formulazione in cui «quanto si accumula» è una grandezza della regola e non un effetto della quota sul capitale libero; con `g` a gradino (0 sotto `θ-`, 1 sopra `θ+`, invariata in mezzo) e banda nulla è R-C `N` = 1 con quota piena `[ipotesi, da verificare: l'ultima azione comprata col capitale residuo]`.
+**Attenzione:** richiede vendite parziali, quindi un `Trader` nuovo; **non contiene R-A** come caso esatto (R-A compra una frazione del capitale *libero* a ogni `buy`, non un obiettivo): con il vincolo della risposta 2 sta fuori dal livello evoluto, salvo un livello evoluto costruito su R-C. Materiale per un ciclo futuro.
+
+#### Alternativa 4 — Soglia che si stanca: isteresi da retroazione (biomimetica)
+**Tecnica:** Biomimicry (insetti sociali; commutatore bistabile del lattosio in *E. coli*; periodo refrattario del neurone).
+**Idea:** nei modelli a soglia di risposta un individuo esegue un compito con probabilità `s²/(s² + θ²)` [X5]; nella variante con rinforzo eseguire il compito **abbassa** la soglia e non eseguirlo la alza [X5]. Il sistema del lattosio è bistabile per una retroazione positiva e la sua risposta isterica si può rendere graduale [X6]: l'isteresi nasce dallo stato, non da due soglie. Tradotto: `θ+_t = b + 1 + δ e_t`, con `e_t` una «fatica» che sale di 1 a ogni acquisto eseguito e decade con fattore `λ` a ogni barra. `δ` = 0 è R-A **esatto** (il termine si salta); `λ` = 1 e `e` = numero di posizioni è R-D dello Step 3; `δ` grande è R-C `N` = 1. Variante neurone: periodo refrattario di `k` barre dopo un acquisto (R-P nella tabella dell'Alt. 1).
+**Perché vale:** unisce R-A, R-C ed R-D in una famiglia continua con un parametro che si spegne esattamente; `δ` in semi-ampiezze conserva S1 (15 + 2 geni con `δ`, `λ`); R-P ha memoria solo delle proprie decisioni, non del portafoglio.
+**Attenzione:** `e_t` (o il contatore di R-P) è memoria fuori dagli indicatori (Q2 di R1); se `e_t` conta gli acquisti *eseguiti* legge il `Trader`, se conta quelli *decisi* no (scelta da fare: con R-P «decisi» le due versioni differiscono quando un ordine fallisce).
+
+#### Alternativa 5 — Banda d'inazione dai costi fissi: filtro dell'ordine minimo (analogia economica)
+**Tecnica:** Analogies (opzioni reali: entrata e uscita sotto incertezza).
+**Idea:** Dixit mostra che costi di entrata e di uscita producono due soglie di attivazione separate e una banda d'inazione, cioè isteresi [X7]. Il `Broker` ha un costo fisso (commissione minima 2,95 €, `trader.js` 88-93): sotto `2,95 / 0,0019 ≈ 1553 €` d'ordine la commissione pesa più dello 0,19 %. Regola: `buy` eseguito solo se `q · capitale libero ≥ C_min`. Con `C_min` = 0 è R-A esatto.
+**Numeri `[esplorativo]`:** è esattamente il filtro che toglie gli 84 acquisti «polvere» di R-A con la quota FSM; con quota 0,10 e 10000 € **ogni** acquisto è sotto il minimo (1000 € · 0,19 % = 1,90 €).
+**Perché vale:** spiega con un costo del `Trader` (non con una preferenza) perché l'accumulo di R-A costa, e dà un parametro in euro che non tocca S1.
+**Attenzione:** legge il capitale libero (stato del `Trader`, AC-05); costante legata ai costi del `Broker`, quindi nella versione del decodificatore (L2); si può realizzare come estensione dell'adattatore (Alt. 2) non applicando `buy()`.
+
+#### Alternativa 6 — Rumore come prova, non come regola (rovescia la regola probabilistica)
+**Tecnica:** Provocation («e se la strategia tirasse i dadi?») e Lateral Thinking.
+**Idea:** una regola probabilistica (`P(buy) = σ((s - θ+)/T)`, o la soglia di risposta di [X5]) rompe il replay deterministico e la parità di E6 salvo stesso generatore e seme in entrambi i sistemi; con `T` → 0 dà R-A solo **al limite**, non con un valore esatto (con `T` = 0 serve un caso a parte). Proposta laterale: niente dadi nella regola; si usa la stessa idea **fuori**, come prova di robustezza (decisioni ricalcolate con piccole perturbazioni del punteggio) per R5 o R6.
+**Numeri `[esplorativo]`:** G1 ha **239 barre su 2516** a meno di 0,1 semi-ampiezze da una soglia; i casuali una mediana di 30: è lì che una regola probabilistica o una perturbazione cambiano le decisioni.
+**Perché vale:** dà una misura di quanto un genoma dipende da decisioni «al pelo» senza rinunciare alla riproducibilità. Fuori perimetro di R4 per la parte di prova: solo segnalata.
+
+### Parte 2 — Formulazioni nell'elenco del compito, per entrambi i livelli
+
+Legenda: **Stato** = che cosa legge oltre agli indicatori (nessuno; memoria della strategia; `Trader`); **Livello** = base sul `Trader` vendorizzato (B), adattatore dell'Alt. 2 (B+), `Trader` nuovo (E); **Spenta con** = valore che ridà R-A esatto. S1 conservata se il parametro è in semi-ampiezze o non si confronta con `s`; S2, S3 mai toccate salvo dove detto; S4 rotta solo da ingressi usati fuori dalla somma; S5 e S6 cambiano classe come indicato. Fonti in Parte 3; `[ipotesi]` dove non c'è fonte letta.
+
+| Formulazione (in una frase) | Stato | Livello | S1-S6 | Geni | Spenta con |
+|---|---|---|---|---|---|
+| **Isteresi di Schmitt**: soglie diverse per entrare e uscire, con lo stato che sceglie quale si applica [X8] | `n_t` (R-C) o memoria | B | S1 sì; S5: 3 classi diverse da R-A | +0 (`b ± 1` sono già le due soglie) | con R-A non c'è stato: l'isteresi vera richiede R-C, quindi non «si spegne» in R-A ma vale `N` = ∞ |
+| **Isteresi con margine** `η`: uscita a `b - 1 + η` se in posizione | `n_t` | B | S1 sì se `η` in semi-ampiezze | +1 | `η` = 0 (su R-C) |
+| **Banda morta**: nessuna azione dentro `[θ-, θ+]` | nessuno | B | tutte | +0 | è la zona di attesa di R-A (Step 3) |
+| **Attraversamento contro livello** (R-B) | `s_{t-1}` | B | S1 sì; S5 una classe | +0 | non contiene R-A (Step 3); misurato: 15 acquisti «da soli» su G1, quindi dipende ancora dall'ordine pendente |
+| **Conferma su `m` barre** (R-E) | `m` punteggi | B | S1 sì | +0 / +1 intero | `m` = 1 |
+| **Saturazione** `tanh`: comprime il punteggio | nessuno | - | S1: decisioni identiche per ogni funzione crescente; conta solo nella quota | +0 | è una no-op sulle decisioni; in quota `tanh((s - θ+)/σ)` con `σ` in semi-ampiezze conserva S1 `[ipotesi]` |
+| **Probabilistica / softmax** | seme | B con seme | S1 sì se `T` in semi-ampiezze; parità E6 solo con lo stesso generatore | +1 (`T`) | solo al limite `T` → 0 (Alt. 6): **non** esatta |
+| **Quota fissa** (oggi) | nessuno | B | S6 se gene | +0 / +1 | - |
+| **Quota proporzionale al segnale** `q_t = clip(q0 + κ(s - θ+))` | nessuno | B+ (Alt. 2) | S1 sì se `κ` per semi-ampiezza | +1 … +3 | `κ` = 0 **saltando** il termine (`0 · NaN`) |
+| **Volatilità obiettivo** `q_t = min(q_max, q0 σ*/σ_t)`: si investe meno quando l'agitazione è alta [X9, X10] | indicatore fuori dalla somma | B+ | S4 per l'ingresso di volatilità; S1 sì | +1 (`τ_σ`) +1 (`σ*`) | `σ*` = ∞ con `min` a `q_max = q0`, o termine saltato |
+| **Piramide** (aggiungere solo dopo un rialzo di `x` dal prezzo dell'ultimo ingresso; limite di unità) `[fonte da verificare: regole Turtle]` | prezzo d'ingresso | B (legge le posizioni) | S1 sì (`x` in prezzo) | +1 / +2 | `x` = 0 e limite ∞ |
+| **Stop fisso** (oggi) | - | B | S6 | +0 / +1 | SL = 1 (prezzo 0, mai raggiunto con `low > 0`) |
+| **Stop mobile** (sul massimo dall'ingresso) | posizioni | B+ | S6 | +1 (`α`) | `α` = 0 |
+| **Stop in multipli di ATR / chandelier** (massimo dall'ingresso meno 3 ATR [X11]) | ATR fuori dalla somma | B+ | S4 per l'ATR (R4-3) | +2 (`τ_ATR`, moltiplicatore) | moltiplicatore = ∞ |
+| **Uscita a tempo** (durata massima `T`; `maxDays` in `trader_v2.js`, predefinito 30, riga 376) | età delle posizioni | B solo come «vendi tutto se la più vecchia ha `T` barre»; E per una sola posizione | nessuna | +1 intero | `T` = ∞ esatto |
+| **Pausa / periodo minimo** (R-P, Alt. 4) | contatore | B | S1 sì | +1 intero | `k` = 0 |
+| **Annullamento dell'ordine pendente** | `positionState` | B+ | nessuna | +0 (interruttore) | spento |
+| **Vendita parziale** | posizioni | E | S6 | +1 | `f` = 1 |
+| **Ordine minimo** (Alt. 5) | capitale libero | B+ | nessuna | +0 costante | `C_min` = 0 |
+
+**Numeri utili `[esplorativo]` per stop e uscite:**
+- Lo **stop loss 50 %** delle costanti FSM **non scatta mai su ENI** (0 chiusure per stop con G1; il minimo più basso è 0,743 volte l'apertura precedente): con quelle costanti lo stop è già spento di fatto sulla serie ENI; il take profit 5,8 % vale **3,1 ATR(14)** alla mediana.
+- ATR(14)/chiusura su ENI: p5 1,25 %, mediana 1,85 %, p95 3,63 %; **true range mai nullo** (risponde per ENI al `[da verificare]` dello Step 3 sul divisore).
+- Durata delle posizioni chiuse con R-A (G1 + 100 casuali): costanti FSM mediana **3 barre**, p90 12, massimo 289; stop spenti mediana 5, p90 25, massimo 454. Un'uscita a tempo con `T` = 30 (il predefinito di `trader_v2.js`) toccherebbe poche posizioni con le costanti FSM `[esplorativo; la quota oltre 30 non è stata contata]`.
+- Struttura del punteggio di G1: 175 entrate nella zona alta, **84 rientri entro 5 barre** dall'uscita precedente, serie sopra `θ+` lunga 2,08 barre in media: le oscillazioni attorno alla soglia che isteresi, conferma e pausa toccano sono frequenti.
+
+### Sfida alla raccomandazione dell'Architect (Approccio A)
+
+1. **Assunzione: «R-A è l'unico con parità E6 immediata».** E6 confronta Consilium e SwarmTrader con la **stessa** regola: qualunque regola deterministica che legge solo il `Trader` (identico nei bit, Step 3) ha la stessa parità. R-C legge `broker.portfolio.positions.length`, identico nei due sistemi. Ciò che R-A ha in più è la stessa semantica del genoma FSM, che serve al confronto *tra genomi* (E4), non alla parità.
+2. **Assunzione: «l'accumulo è la semantica di oggi da conservare».** Con la quota FSM l'accumulo è fatto di acquisti «polvere» sotto la commissione minima (84 su 190 su G1 `[esplorativo]`) più acquisti eseguiti da un ordine pendente (8): non è un secondo investimento. Con quote piccole l'accumulo è vero (34 posizioni) e ogni acquisto paga la commissione minima. La scelta tra R-A e R-C è quindi anche una scelta sulla quota (con Q2 di R3 costanti provvisorie) e conviene porle insieme.
+3. **Assunzione: «livello evoluto = `Trader` nuovo».** Tre estensioni su cinque (quota per ordine, stop mobile, annullamento) stanno in un adattatore sui campi del `Trader` vendorizzato, con contenimento esatto misurato `[esplorativo]` (Alt. 2). Il `Trader` nuovo serve solo a vendita parziale e uscita a tempo per posizione.
+4. **Assunzione: «uguaglianza nei bit della traccia» (AC-03 b).** `Position.id` vale `pos_${Date.now()}_${contatore globale}` (`portfolio.js` 22): due corse identiche danno id diversi (misurato). La traccia confrontata deve **escludere** `id` (e l'ora del sistema in genere), altrimenti il contenimento fallisce sempre; vale anche per il ricalcolo indipendente di AC-10.
+5. **Assunzione: «R-B non legge stato».** Non legge la posizione, ma con la quota FSM ha 15 acquisti eseguiti da un ordine pendente su G1, più di R-A: dipende comunque dalla semantica di `BUYING` del `Trader`.
+
+**Che cosa emerge togliendo le cinque assunzioni** (materiale per il Critic, non una proposta): livello base R-C con `N` costante e quota piena, oppure R-A con il filtro dell'ordine minimo; livello evoluto in due strati, adattatore (quota per ordine, stop mobile, annullamento, ordine minimo, pausa) e `Trader` nuovo (vendita parziale, uscita a tempo per posizione, esposizione obiettivo in un ciclo futuro); traccia senza `id`.
+
+### Parte 3 — Fonti
+
+**Lette il 2026-12-20** (testo estratto dal PDF):
+- [X1] F. Allen, R. Karjalainen, *Using genetic algorithms to find technical trading rules*, Journal of Financial Economics 51, 245-271, 1999. PDF: https://www.cs.montana.edu/courses/spring2007/536/materials/Lopez/genetic.pdf — automa «in/out» (sez. 2: segnale ripetuto nello stesso stato ignorato), costi di una sola via 0,25 % (prove con 0,1 % e 0,5 %; 18 contro 1,4 operazioni all'anno con costi bassi e alti). Supporta l'Alt. 1.
+- [X2] J. Moody, M. Saffell, *Reinforcement Learning for Trading*, NIPS 11, 917-923, 1998. PDF: https://papers.nips.cc/paper_files/paper/1998/file/4e6cd95227cb0c280e99a195be5f6615-Paper.pdf — posizioni in {-1, 0, 1}, decisione `F_t = F(θ; F_{t-1}, I_t)`, trader ricorrente necessario con costi di transazione. Supporta l'Alt. 1 e la lettura di `n_t`. La versione del 2001 (IEEE TNN 12(4), 875-889) **non** è stata letta (PDF 403); l'uso di `tanh` per la posizione è `[fonte da verificare]`.
+
+**Solo abstract o scheda** (contenuti limitati a quanto riportato):
+- [X3] M. H. A. Davis, A. R. Norman, *Portfolio Selection with Transaction Costs*, Mathematics of Operations Research 15(4), 676-713, 1990 (regione di non scambio; da citazioni, es. https://arxiv.org/pdf/1005.5105). Alt. 3.
+- [X4] N. Gârleanu, L. H. Pedersen, *Dynamic Trading with Predictable Returns and Transaction Costs*, Journal of Finance 68(6), 2309-2340, 2013: https://www.nber.org/papers/w15205 (muoversi solo in parte verso il portafoglio obiettivo). Alt. 3.
+- [X5] E. Bonabeau, G. Theraulaz, J.-L. Deneubourg, *Quantitative study of the fixed threshold model for the regulation of division of labour in insect societies*, Proc. R. Soc. B 263, 1565-1569, 1996 (scheda: https://www.santafe.edu/research/results/working-papers/fixed-response-thresholds-and-the-regulation-of-di); formula `s²/(s² + θ²)` e rinforzo della soglia da G. Theraulaz, E. Bonabeau, J.-L. Deneubourg, *Response threshold reinforcements and division of labour in insect societies*, Proc. R. Soc. B, 1998 (estratto di ricerca; `[fonte da verificare]` per l'esponente). Alt. 4, Alt. 6.
+- [X6] E. M. Ozbudak et al., *Multistability in the lactose utilization network of Escherichia coli*, Nature 427, 737-740, 2004, DOI 10.1038/nature02298 (abstract). Alt. 4.
+- [X7] A. Dixit, *Entry and Exit Decisions under Uncertainty*, Journal of Political Economy 97(3), 620-638, 1989: https://econpapers.repec.org/RePEc:ucp:jpolec:v:97:y:1989:i:3:p:620-38 (scheda: due soglie di attivazione, banda d'inazione, isteresi). Alt. 5.
+- [X8] O. H. Schmitt, *A thermionic trigger*, Journal of Scientific Instruments 15(5), 156-158, 1938, DOI 10.1088/0950-7671/15/5/302 (solo record del DOI). Isteresi in Parte 2.
+- [X9] A. Moreira, T. Muir, *Volatility-Managed Portfolios*, Journal of Finance 72(4), 1611-1644, 2017: https://www.nber.org/papers/w22208 (abstract: esposizione scalata con l'inverso della varianza recente; risultato contestato da lavori successivi, citati solo in estratto). Parte 2.
+- [X10] T. J. Moskowitz, Y. H. Ooi, L. H. Pedersen, *Time Series Momentum*, Journal of Financial Economics 104(2), 2012: https://papers.ssrn.com/abstract=2089463 (scheda; la volatilità obiettivo del 40 % è riportata da un documento AQR secondario, `[fonte da verificare]`). Parte 2.
+- [X11] *Chandelier Exit*, StockCharts ChartSchool: https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/chandelier-exit (pagina di divulgazione, solo per la definizione: massimo dall'ingresso meno 3 ATR, attribuita a C. LeBeau). Parte 2.
+- K. M. Kaminski, A. W. Lo, *When do stop-loss rules stop losses?*, Journal of Financial Markets 18, 234-254, 2014, DOI 10.1016/j.finmar.2013.07.001, https://dspace.mit.edu/handle/1721.1/114876 (abstract: con passeggiata aleatoria lo stop non aumenta il rendimento atteso; con momento può farlo). Contesto per gli stop; nessuna conclusione per noi.
+- W. Brock, J. Lakonishok, B. LeBaron, *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns*, Journal of Finance 47(5), 1731-1764, 1992: https://ideas.repec.org/a/bla/jfinan/v47y1992i5p1731-64.html (scheda). La banda dell'1 % e la regola a durata fissa di 10 giorni sono `[fonte da verificare]` (riportate solo da fonti secondarie).
+
+**Non letti:** regole Turtle (piramide per mezze unità di ATR, limite di unità; copie del PDF solo su siti terzi, non aperte); R. S. Sutton, A. G. Barto, *Reinforcement Learning: An Introduction* (azione softmax); J. W. Wilder, *New Concepts in Technical Trading Systems*, 1978 (ATR). Nessuna fonte è usata come prova che una regola «guadagna di più».
+
+### Parte 4 — Lista ordinata per il Critic
+
+1. **R-C con `N` costante come candidato del livello base** accanto a R-A (Alt. 1; sfida 1-2): stessi 15 geni, legge `n_t`, toglie acquisti «polvere» e da ordine pendente. Da criticare: Q2 di R1, classi di S5, confronto con il genoma FSM.
+2. **Adattatore sui campi pubblici come primo strato del livello evoluto** (Alt. 2; sfida 3): contenimento esatto misurato su 82 corse `[esplorativo]`; da criticare la dipendenza da campi interni, `getKey()` con stop mobile, la portabilità in Consilium.
+3. **Traccia senza `Position.id`** (sfida 4): non è una scelta, è una correzione da passare al Builder e al verificatore (AC-03 b, AC-10).
+4. **Filtro dell'ordine minimo** (Alt. 5): spiega e toglie l'accumulo «polvere» anche con R-A; legge il capitale libero.
+5. **Famiglia della soglia che si stanca** (`δ`, `λ`) e **pausa `k`** (Alt. 4): unificano R-A, R-C, R-D; memoria fuori dagli indicatori.
+6. **Stop e quota legati all'agitazione** (ATR, chandelier, volatilità obiettivo): al livello evoluto o a R7 con R4-3; lo stop 50 % non scatta mai su ENI.
+7. **Uscita a tempo**: nel base solo come «vendi tutto» (legge l'età), per posizione solo nel `Trader` nuovo; durate misurate (mediana 3-5 barre).
+8. **Esposizione obiettivo** (Alt. 3): non contiene R-A; per un ciclo futuro.
+9. **Regola probabilistica**: da scartare come regola (contenimento solo al limite, parità solo con lo stesso seme); come prova di robustezza a R5/R6 (Alt. 6).
+10. **Saturazione `tanh`**: nessun effetto sulle decisioni; conta solo dentro la quota (riga della Parte 2).
+
+### Diversità cognitiva
+Lo Step 3 tratta la regola come funzione del punteggio e il `Trader` come vincolo fisso. Questo step ha cambiato domanda tre volte: (a) che cosa **compra davvero** ogni `buy` ripetuto con la quota di oggi (polvere sotto la commissione minima, non un secondo investimento), che sposta la discussione da «accumulare o no» a «quota e regola insieme»; (b) quali estensioni richiedono **davvero** un `Trader` nuovo e quali solo di scrivere campi già visibili; (c) se la decisione debba essere un'azione o un'esposizione. Analogie usate: opzioni reali (banda d'inazione dai costi fissi), trigger di Schmitt, insetti sociali e commutatori bistabili (isteresi da retroazione), periodo refrattario. Rischi dichiarati: i numeri sono `[esplorativo]` su G1 e 100 genomi casuali, nessuno su un genoma evoluto; la stima delle commissioni minime usa la formula del `Broker` senza Tobin; l'adattatore modifica oggetti `Position` (campo di appoggio `_hmax`) e va riscritto pulito se adottato; quattro fonti (Turtle, BLL, softmax, ATR di Wilder) non sono state lette.
+
+### Domande che probabilmente andranno a Luca (non poste ora)
+- Un adattatore che scrive `investmentQuota`, `stopLossPrice` e `positionState` del `Trader` vendorizzato conta come «`Trader` così com'è» (livello base o «1,5») o come `Trader` esteso (costi di AC-04)?
+- Livello base R-A o R-C con `N` = 1, da scegliere insieme alla quota (con la quota FSM differiscono per gli acquisti «polvere» e da ordine pendente)?
+- Il filtro dell'ordine minimo è una correzione dei costi del `Broker` o un'estensione?
+
+**Prossimo step:** Step 5 — CRITIC
