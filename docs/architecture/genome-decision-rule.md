@@ -11,13 +11,13 @@ last_verified: 2026-12-20
 .doc-content li, .doc-content p { overflow-wrap: anywhere; }
 </style>
 
-Questo documento fa parte di **SwarmTrader**, il programma che rigioca giorno per giorno una strategia di compravendita sui prezzi storici di ENI. La strategia nuova, in progettazione, calcola ogni sera un **punteggio** `s`, la somma pesata di 7 **ingressi** calcolati dai prezzi e dai volumi passati, e lo trasforma in una di tre **azioni**: `buy` (compra), `hold` (resta com'è) o `sell` (vendi). La [rassegna](../genome-forms-review/) e la [guida](../genome-forms-guide/) hanno scelto questa forma (ricerca R1), il [catalogo](../genome-indicators-catalog/) i 7 ingressi (R2), la [codifica](../genome-encoding/) i 15 **geni**, cioè i numeri che l'algoritmo genetico fa evolvere (R3). Questo documento è la ricerca **R4**: scrive in equazioni come il punteggio diventa un'azione, che cosa fa con ogni azione il `Trader` (il componente di Consilium che esegue gli ordini e tiene il capitale), che fine fanno quota investita, stop loss e take profit, che cosa si decide nelle prime barre e quali regole più ricche si possono aggiungere in seguito senza perdere il confronto con la regola di oggi. Prepara cinque domande per Luca, Q12-Q16, numerate dopo le Q1-Q11 di R3, che restano invariate.
+Questo documento fa parte di **SwarmTrader**, il programma che rigioca giorno per giorno una strategia di compravendita sui prezzi storici di ENI. Oggi rigioca un genoma fisso di Consilium, il **genoma FSM** (una macchina a stati finiti), con cui la strategia nuova va confrontata. La strategia nuova, in progettazione, calcola ogni sera un **punteggio** `s`, la somma pesata di 7 **ingressi** calcolati dai prezzi e dai volumi passati, e lo trasforma in una di tre **azioni**: `buy` (compra), `hold` (resta com'è) o `sell` (vendi). La [rassegna](../genome-forms-review/) e la [guida](../genome-forms-guide/) hanno scelto questa forma (ricerca R1), il [catalogo](../genome-indicators-catalog/) i 7 ingressi (R2), la [codifica](../genome-encoding/) i 15 **geni**, cioè i numeri che l'algoritmo genetico fa evolvere (R3). Questo documento è la ricerca **R4**: scrive in equazioni come il punteggio diventa un'azione, che cosa fa con ogni azione il `Trader` (il componente di Consilium che esegue gli ordini e tiene il capitale), che fine fanno quota investita, stop loss e take profit, che cosa si decide nelle prime barre e quali regole più ricche si possono aggiungere in seguito senza perdere il confronto con la regola di oggi. Prepara cinque domande per Luca, Q12-Q16, numerate dopo le Q1-Q11 di R3, che restano invariate.
 
 > **Avvertenza.** Gli esempi usano quattro piccoli dataset **inventati** (capitolo 11) e la serie ENI del repository. Mostrano decisioni, posizioni e ordini, **non** guadagni: nessun numero di questo documento dice che una regola «guadagna di più» di un'altra.
 
 **Percorso di lettura.** «In breve» (circa 15 minuti) contiene la regola proposta, il livello evoluto, un esempio completo e le cinque domande scritte per intero: basta per scegliere. Il capitolo 2 descrive il `Trader` con file e righe del codice; i capitoli 3-7 le alternative con i loro effetti sui geni e sulle simmetrie; 8 e 9 i due livelli; 10 le risposte alle dipendenze lasciate da R3; 11 gli esempi; 13 l'elenco finale delle domande. Il documento intero richiede circa un'ora e mezza.
 
-**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza fonte letta; i numeri tra parentesi quadre, per esempio [1], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto); `file.js` 10-20 rimanda alle righe del codice del repository, letto il 2026-12-20. Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r4-work/` (fuori dal repository; `dataset/` i dati inventati, `ref/` gli script, `out/` le uscite). Simboli in [1.2](#12-simboli), termini nuovi nel [Glossario](#glossario).
+**Segni usati.** `[ipotesi]` marca un giudizio dell'autore o un fatto senza fonte letta; i numeri tra parentesi quadre, per esempio [1], rimandano ai [Riferimenti](#riferimenti), ognuno con il suo stato (letto, solo abstract, non letto); `file.js` 10-20 rimanda alle righe del codice del repository, letto il 2026-12-20. Decimali con la virgola nel testo, con il punto nel codice. Tutti i numeri vengono da script conservati in `/home/luca/Workspace/swarmtrader-r4-work/` (fuori dal repository; `dataset/` i dati inventati, `ref/` gli script, `out/` le uscite). Simboli in [1.2](#12-simboli), sigle (R5-R7, E2-E6, S1-S6, W1-W3 e le altre) in [1.3](#13-sigle), termini nuovi nel [Glossario](#glossario).
 
 ## In breve
 
@@ -27,15 +27,15 @@ Ogni sera la strategia calcola `s_t = w1·x1 + … + w7·x7` (pesi `w`, ingressi
 
 ### Che cosa fa oggi il `Trader`
 
-Il `Trader` vendorizzato (`src/vendor/consilium/trader.js`, `portfolio.js`; identici a quelli di Consilium) fa cinque cose che la regola deve conoscere (capitolo 2):
+Il `Trader` vendorizzato (`src/vendor/consilium/trader.js`, `portfolio.js`; identici a quelli del branch `experiment/lb77` di Consilium, 2.4) fa cinque cose che la regola deve conoscere (capitolo 2):
 
-1. **Esegue il giorno dopo.** `buy` e `sell` cambiano solo lo stato; l'ordine si esegue alla barra seguente: l'acquisto all'apertura, la vendita al **prezzo medio della barra** `(apertura + massimo + minimo + chiusura)/4`.
+1. **Esegue il giorno dopo.** `buy` e `sell` cambiano solo lo stato; l'ordine si esegue alla barra seguente: l'acquisto all'apertura, la vendita al **prezzo medio della barra** (media di apertura, massimo, minimo e chiusura).
 2. **Ogni `buy` riuscito apre una posizione nuova**, con la quota del capitale *libero* e stop e take profit propri: un punteggio che resta sopra la soglia alta compra ogni giorno e **accumula** posizioni.
 3. **Una `sell` chiude tutte le posizioni** insieme.
 4. **Un acquisto fallito resta in attesa.** Se il capitale libero non basta per un'azione più i costi, lo stato resta «in acquisto» anche dopo giorni di `hold`, e l'ordine si esegue da solo appena uno stop o un take profit libera capitale. Solo una `sell` lo annulla.
-5. **Costi fissi:** commissione dello 0,19 % con un minimo di 2,95 €, più lo 0,1 % di tassa sulle transazioni: sotto 1552,63 € d'ordine la commissione minima pesa di più.
+5. **Costi fissi:** commissione dello 0,19 % con un minimo di 2,95 € (2.3): sotto 1552,63 € d'ordine pesa il minimo.
 
-Quanto si accumula dipende dalla quota: con il genoma G1 di R3 sulla serie ENI, quota 0,10 e stop spenti si arriva a **34 posizioni aperte** insieme; con la quota del genoma FSM di oggi, 0,99617, a 3, ma 84 acquisti su 190 sono «polvere» sotto 1552,63 € (11.11). Anche il genoma FSM di oggi accumula, fino a 3 posizioni insieme (1326 barre su 2516 con più di una; `out/fsm-accumulation.md`).
+Quanto si accumula dipende dalla quota ([Q12](#q12-quota-investita)). Con la quota del genoma FSM, 0,99617, molti acquisti sono **«polvere»**, piccoli ordini con il capitale avanzato che pagano la commissione minima: 84 su 190 con il genoma d'esempio G1 di R3 su ENI (11.11). Anche il genoma FSM accumula, fino a 3 posizioni insieme su ENI (2.5).
 
 ### Il livello base proposto
 
@@ -49,28 +49,24 @@ a_t = buy   se s_t è finito e s_t > b + 1
             barre d'avvio (Q14)
 ```
 
-Più posizioni sono ammesse, come oggi. La regola **non legge nulla** oltre agli indicatori: né il portafoglio né le proprie decisioni passate. **15 geni**, gli stessi di R3; schema `lin7-a1-v1` invariato; regola, costanti del `Trader` e avvio stanno nella versione del decodificatore. Restano le simmetrie S1-S6 di R3 (11.12). Il controllo «finito» non cambia nulla con gli ingressi di R3, sempre finiti; protegge da un `+∞`, che darebbe `buy`.
+Più posizioni sono ammesse, come oggi. La regola **non legge nulla** oltre agli indicatori: né il portafoglio né le proprie decisioni passate. **15 geni**, gli stessi di R3; schema `lin7-a1-v1` invariato; regola, costanti del `Trader` e avvio stanno nella versione del decodificatore. Restano le simmetrie S1-S6 di R3, con le loro condizioni (8).
 
 ### Il livello evoluto
 
-Regole più ricche, da valutare **dopo** il livello base, su un **`Trader` esteso** (componente nuovo; il codice vendorizzato non cambia). Ogni estensione ha un valore che la **spegne**: con tutte spente si ottiene **esattamente** la traccia del base (decisioni, stati, capitale, posizioni, registro delle operazioni). Controllato su 210 corse (21 genomi, 5 serie, 2 insiemi di costanti): 0 differenze; con un valore di spegnimento volutamente sbagliato lo stesso controllo trova differenze, quindi può fallire (9.4).
+Regole più ricche, da valutare **dopo** il livello base, su un **`Trader` esteso** (componente nuovo; il codice vendorizzato non cambia). Ogni estensione ha un valore che la **spegne**: con tutte spente la **traccia** (tutto ciò che il `Trader` registra, barra per barra) è uguale nei bit a quella del base. Lo provano un ragionamento sulle formule (9.3) e uno script che trova 0 differenze su 210 corse e vede ogni valore di spegnimento chiaramente sbagliato (9.4).
 
-| Estensione | Che cosa fa | Spenta con | Geni in più |
-|---|---|---|---|
-| limite di posizioni R-C' | `buy` solo con meno di `N` posizioni aperte | `N` = ∞ | 0 (costante) o 1 intero |
-| vendita solo con posizioni | `sell` ignorata senza posizioni (con `N` = 1 è l'automa «dentro o fuori» R-C [1]) | spenta | 0 |
-| scala di ingressi R-D | soglia alta `b + 1 + δ n_t` | `δ` = 0 | 1 |
-| conferma R-E | `buy` o `sell` solo dopo `m` barre di fila | `m` = 1 | 0 o 1 intero |
-| pausa | `buy` solo se l'ultimo è più vecchio di `r` barre | `r` = 0 | 0 o 1 intero |
-| ordine minimo | `buy` solo se l'ordine vale almeno `C_min` euro | `C_min` = 0 | 0 |
-| uscita a tempo | `sell` quando la posizione più vecchia ha `T` barre | `T` = ∞ | 1 intero |
-| quota legata al segnale | quota che cresce con `s_t - (b + 1)` | `κ` = 0 e quota di partenza uguale nei bit alla costante | da 1 a 3 |
-| stop mobile | lo stop sale con il massimo raggiunto | `α` = 0 | 1 |
-| stop in multipli di ATR | stop a `μ` volte l'agitazione sotto il massimo | `μ` = ∞ | 2 |
-| annullamento dell'ordine pendente | un acquisto in attesa si cancella se la decisione non è `buy` | spento | 0 |
-| vendita parziale | `sell` chiude solo una frazione `f` delle posizioni | `f` = 1 | 1 |
+| Estensione | Che cosa fa | Spenta con |
+|---|---|---|
+| R-C' limite di posizioni | `buy` solo con meno di `N` posizioni aperte | `N` = ∞ |
+| ordine minimo | `buy` solo se l'ordine vale almeno `C_min` euro | `C_min` = 0 |
+| uscita a tempo | `sell` quando la posizione più vecchia ha `T` barre | `T` = ∞ |
+| quota legata al segnale | quota che cresce con `s_t - (b + 1)` | `κ` = 0 e quota di partenza uguale nei bit alla costante |
+| stop mobile | lo stop sale con il massimo raggiunto | `α` = 0 |
+| stop ATR | stop a `μ` volte l'ATR (agitazione del prezzo, Q15) sotto il massimo | `μ` = ∞ |
+| annullamento dell'ordine pendente | un acquisto in attesa si cancella se la decisione non è `buy` | spento |
+| vendita parziale | `sell` chiude solo una frazione `f` delle posizioni | `f` = 1 |
 
-Le estensioni che leggono il portafoglio o ricordano decisioni passate stanno solo qui (decisione di Luca, sotto). Costi: il `Trader` esteso va scritto anche in Consilium; genomi base ed evoluti si fanno evolvere separatamente e hanno hash diversi; la parità tra Consilium e SwarmTrader (E6) si verifica sul livello base (9.6).
+Le altre quattro (vendita solo con posizioni, scala di ingressi R-D, conferma R-E, pausa) sono in 9.2. Le estensioni che leggono il portafoglio o ricordano decisioni passate stanno solo qui (Q-L2, sotto); i costi sono in [Q16](#q16-prime-estensioni-del-livello-evoluto).
 
 ### Un esempio dall'inizio alla fine
 
@@ -79,34 +75,33 @@ Genoma G1 di R3 (pesi 25; 10; 0,5; 5; 1; 1; 0,5; centro `b` = 0), serie ENI, cos
 1. **Il 2016-10-05** (barra 4) i sette contributi peso × ingresso sommano `s` = 1,5757 (tabella in 11.6).
 2. **Decisione:** 1,5757 > `b + 1` = 1, quindi `buy`; lo stato del `Trader` diventa «in acquisto».
 3. **Esecuzione il 2016-10-06** all'apertura, 13,310 €: 746 azioni, restano 41,95 € di capitale libero; la posizione ha stop a 6,6550 € e take profit a 14,0820 €.
-4. **Il 2016-10-10** `s` = 1,69 torna sopra 1: di nuovo `buy`, e il 2016-10-11 i 41,95 € comprano una seconda posizione di 2 azioni (restano 12,05 €). Con la regola di oggi ogni `buy` apre una posizione in più; più avanti gli ordini falliscono e restano in attesa (11.7).
+4. **Il 2016-10-10** `s` = 1,69 torna sopra 1: di nuovo `buy`, e il 2016-10-11 i 41,95 € comprano una seconda posizione di 2 azioni (restano 12,05 €). Con la regola di oggi ogni `buy` riuscito apre una posizione in più; più avanti gli ordini falliscono e restano in attesa (11.7).
 
 ### Già deciso da Luca
 
-- **Q-L1 (2026-12-20):** un componente che scrive campi del `Trader` vendorizzato (quota, stop, stato) **non** è il `Trader` di oggi: è un modo di realizzare il livello evoluto, con tutti i suoi costi.
+- **Q-L1 (2026-12-20):** un componente che scrive campi del `Trader` vendorizzato (quota, stop, stato) **non** è il `Trader` di oggi: realizza il livello evoluto, con tutti i suoi costi.
 - **Q-L2 (2026-12-20):** il livello base resta **senza stato**, come chiede la scelta Q2 di R1 (memoria solo negli indicatori); numero di posizioni aperte e memoria della strategia (punteggi o decisioni passate, contatori) sono ammessi **solo nel livello evoluto**.
-- La CAGR (rendimento annuo composto) del `Trader` divide millisecondi per secondi (2.3, F-code-7): segnalata a R5, nessuna issue nuova.
 
 ### Domande per Luca
 
-Ogni opzione dice solo ciò che cambia la sua domanda.
+Ogni opzione dice solo ciò che cambia la sua domanda; ciò che dipende da un'altra è scritto «con Qx». Il livello base parte da 15 geni e ogni opzione dice quanti ne aggiunge.
 
 #### Q12 Quota investita
 
-**Problema.** Con R-A ogni `buy` spende la quota `q` del capitale libero, e `q` decide quanto si accumula (G1 su ENI): 34 posizioni insieme con `q` = 0,10 e stop spenti (con Q13 b), 3 con 0,99617 e gli stop del genoma FSM (con Q13 a). Una quota sopra 1 o non finita fa sbagliare il `Trader` senza errori (posizioni gratuite o capitale «non numero», 5).
-- **(a) Costante** nella versione del decodificatore: valore provvisorio di E2, definitivo con R5. 15 geni.
-- **(b) Gene** in (0, 1]: 16 geni; un genoma che non compra mai ha `q` irrilevante (S6).
+**Problema.** Con R-A ogni `buy` spende la quota `q` del capitale libero, e `q` decide quanto si accumula. Con G1 su ENI: 34 posizioni insieme con `q` = 0,10 e stop spenti (con Q13 b), 3 con 0,99617 e gli stop del genoma FSM (con Q13 a). Il `Trader` non controlla `q`: serve `0 < q ≤ 1`, finito (5).
+- **(a) Costante** nella versione del decodificatore: valore provvisorio in E2, definitivo con R5. Nessun gene in più.
+- **(b) Gene** in (0, 1]: un gene in più; un genoma che non compra mai ha `q` irrilevante (S6).
 
-**Effetto.** Livello base e parità E6 invariati con entrambe.
-**Proposta.** (a) con 0,99617, la quota del genoma FSM: il confronto con il genoma FSM (E4) usa lo stesso `Trader` con gli stessi numeri.
+**Effetto.** Con entrambe il livello base resta sul `Trader` vendorizzato e la parità tra Consilium e SwarmTrader (E6) non cambia.
+**Proposta.** (a) con 0,99617, la quota del genoma FSM: il confronto con il genoma FSM (E4) usa la stessa quota.
 **Per scegliere.** Se l'evoluzione deve scegliere anche quanto accumulare, (b); se conta prima il confronto con il genoma FSM, (a).
 
 #### Q13 Stop loss e take profit
 
 **Problema.** Ogni posizione ha uno stop a `(1 - SL)` volte il prezzo d'ingresso e un take profit a `(1 + TP)` volte; R3 (Q2) chiedeva di valutare una fase con entrambi spenti, per misurare il segnale da solo.
-- **(a) Costanti** provvisorie, per esempio quelle del genoma FSM, 0,5 e 0,058: 15 geni; con G1 su ENI 0 chiusure per stop e 80 per take profit.
-- **(b) Spenti** con `SL` = 1 (stop a prezzo 0, mai raggiunto perché ogni minimo è positivo) e `TP` = ∞: 15 geni; ogni chiusura è su segnale. Un `TP` infinito diventa «nullo» se il `Trader` passa da JSON e allora scatta subito: E2 deve evitarlo.
-- **(c) Geni**, `SL` in (0, 1] e `TP` > 0: 17 geni; irrilevanti per chi non compra mai (S6).
+- **(a) Costanti** provvisorie, per esempio quelle del genoma FSM, 0,5 e 0,058; nessun gene in più. Con G1 su ENI e `q` = 0,99617 (Q12 a): 0 chiusure per stop e 80 per take profit.
+- **(b) Spenti** con `SL` = 1 (stop a prezzo 0, mai raggiunto perché ogni minimo è positivo, 5) e `TP` = ∞; nessun gene in più; ogni chiusura è su segnale. Un `TP` infinito non sopravvive al passaggio in JSON (5): E2 deve evitarlo.
+- **(c) Geni**, `SL` in (0, 1] e `TP` > 0: due geni in più; irrilevanti per chi non compra mai (S6).
 
 **Effetto.** Nessuno sul livello di `Trader` né su E6.
 **Proposta.** (b) per la prima evoluzione, come suggeriva Q2 di R3; per il confronto con il genoma FSM si rigioca con le sue costanti.
@@ -114,12 +109,12 @@ Ogni opzione dice solo ciò che cambia la sua domanda.
 
 #### Q14 Decisioni durante l'avvio
 
-**Problema.** Nelle prime barre le medie degli ingressi dipendono ancora dal primo valore: per più del 5 % fino a 5 barre con età media 1, 14 con 4, 29 con 9, 152 con 50 (R3). Oggi si decide dalla barra 1, e G1 su ENI vende già alla barra 1 (11.9).
+**Problema.** Nelle prime barre le medie degli ingressi dipendono ancora per più del 5 % dal primo valore: fino a 29 barre per G1, fino a 152 con la memoria più lunga ammessa da R3 (6). Oggi si decide dalla barra 1, e G1 su ENI vende già alla barra 1 (11.9).
 - **(a) W1, dalla barra 1:** come oggi.
 - **(b) W2, `hold` fino alla barra `L`**, uguale per tutti i genomi; `L` la fissa R6.
 - **(c) W3, `hold` finché ogni ingresso con peso non nullo ha superato il suo avvio:** `L` dipende dal genoma (29 per G1, 14 se il suo `w4` diventa 0).
 
-**Effetto.** Nessun gene; con (c) la simmetria S4 (peso nullo) regge solo perché si contano i soli pesi non nulli. Il contatore di barre è l'indice del tempo, non memoria della strategia `[ipotesi dell'autore, da confermare]`.
+**Effetto.** Nessun gene; il livello di `Trader` non cambia; la regola scelta entra nella versione del decodificatore (8). Con (c) la simmetria S4 (peso nullo) regge solo perché si contano i soli pesi non nulli. Il contatore di barre conta come indice del tempo, non come memoria della strategia `[ipotesi, da confermare]`.
 **Proposta.** (b): tutti i genomi decidono sulle stesse barre.
 **Per scegliere.** Se ogni genoma deve decidere il prima possibile, (c); se tutti vanno valutati sulle stesse barre, (b); se conta la continuità con oggi, (a).
 
@@ -128,21 +123,21 @@ Ogni opzione dice solo ciò che cambia la sua domanda.
 **Problema.** L'**ATR** (ampiezza media della barra, una misura di agitazione del prezzo) potrebbe dividere il punteggio o fissare la distanza di uno stop; un **cancello** (un ingresso che accende o spegne gli altri) è un caso di studio di R7.
 - **(a) Fuori da entrambi i livelli**, passati a R7.
 - **(b) Solo nel livello evoluto**, come stop a `μ` ATR sotto il massimo: 2 geni in più là.
-- **(c) Anche nel livello base**, come divisore del punteggio: 16 geni; S1 regge.
+- **(c) Anche nel livello base**, come divisore del punteggio: un gene in più nel livello base; S1 regge.
 
-**Effetto.** Con (a) e (b) il livello base resta a 15 geni; cancelli sempre a R7.
+**Effetto.** Con (a) e (b) il livello base non cambia; con tutte e tre resta sul `Trader` vendorizzato. I cancelli vanno a R7 in ogni caso.
 **Proposta.** (b): R2 ha tolto l'ATR dalla somma; come stop non tocca il punteggio.
 **Per scegliere.** Se il livello base deve restare quello di oggi, (a) o (b); se l'agitazione deve pesare su ogni decisione, (c).
 
 #### Q16 Prime estensioni del livello evoluto
 
-**Problema.** Le dodici estensioni si spengono esattamente, ma ognuna costa geni o costanti nuove e va scritta anche in Consilium; il livello evoluto si studia dopo il base.
-- **(a) Accumulo e ordine pendente:** limite di posizioni, annullamento dell'ordine pendente, ordine minimo; 0 geni con costanti.
+**Problema.** Le dodici estensioni si spengono esattamente, ma ognuna costa geni o costanti nuove, il `Trader` esteso va scritto anche in Consilium, e i genomi che le usano si fanno evolvere a parte, con hash diversi (9.6). Lo stop ATR dipende da Q15 e non è in questi gruppi.
+- **(a) Accumulo e ordine pendente:** limite di posizioni, annullamento dell'ordine pendente, ordine minimo; nessun gene con `N` costante.
 - **(b) Uscite:** stop mobile, uscita a tempo, vendita parziale; da 1 a 3 geni.
 - **(c) Quota legata al segnale:** da 1 a 3 geni.
 
-**Effetto.** Ogni gruppo cambia la versione del decodificatore e le esecuzioni rispetto al `Trader` di oggi; con (a) e (b) le decisioni leggono il portafoglio, quindi un errore d'esecuzione si propaga alle decisioni (4).
-**Proposta.** (a): agisce sui due comportamenti non scelti che gli esempi mostrano, gli acquisti «polvere» e gli acquisti eseguiti da soli.
+**Effetto.** Ogni gruppo cambia la versione del decodificatore e le esecuzioni rispetto al `Trader` di oggi; la parità E6 resta sul livello base. Con (a) e (b) le decisioni leggono il portafoglio, quindi un errore d'esecuzione si propaga alle decisioni (4).
+**Proposta.** (a): agisce sui due comportamenti non scelti che gli esempi mostrano, gli acquisti «polvere» e quelli eseguiti da soli da un ordine pendente.
 **Per scegliere.** Se interessa prima capire l'accumulo, (a); il controllo delle perdite, (b); la dimensione degli acquisti, (c).
 
 ## 1. Che cosa c'è già, simboli e sigle
@@ -167,6 +162,23 @@ La codifica spiega geni, intervalli, vincoli V1-V6, Vw, Vb e le simmetrie S1-S6 
 
 **Azioni.** Il codice usa `hold` (`src/engine/strategy.js` 4: `buy`, `sell`, `hold`), l'issue #8 dice `stay`: sono la stessa azione.
 
+### 1.3 Sigle
+
+| Sigla | Significato |
+|---|---|
+| R1-R7 | le ricerche dell'epica: R1 forma del genoma, R2 ingressi (il catalogo), R3 codifica, R4 questo documento, R5 fitness (#9), R6 protocollo di valutazione e lunghezza dell'avvio (#10), R7 caso di studio Koncorde e cancelli (#23) |
+| E2, E3, E4, E6 | i lavori di sviluppo che useranno R4: E2 codice del genoma e della regola (#12), E3 evoluzione in Consilium (#13), E4 interfaccia che mostra azioni e posizioni (#15), E6 parità, cioè stesse decisioni ed esecuzioni in Consilium e in SwarmTrader |
+| Q1-Q11, Q12-Q16 | le domande di R3, già decise; le domande di questo documento, in «In breve» |
+| Q-L1, Q-L2 | due domande di questa ricerca già decise da Luca il 2026-12-20 (In breve) |
+| S1-S6 | le simmetrie di R3: casi in cui genomi diversi danno le stesse decisioni (per esempio, con un peso nullo la memoria del suo ingresso non conta) |
+| V1-V6, Vw, Vb, Vs | i vincoli di validità dei geni di R3 |
+| L1, L2 | letture dell'autore di R3 confermate; L2: costanti del `Trader` nella versione del decodificatore |
+| R-A … R-F, R-C' | le famiglie di regole del capitolo 3 (R-A è la regola di oggi) |
+| W1-W4 | le regole d'avvio del capitolo 6 |
+| F-code-1 … F-code-7 | i fatti sul codice del `Trader` di 2.3 |
+| G1, G1z | il genoma d'esempio G1 di R3 e la sua copia con `w4` = 0 |
+| F1-F4 | i dataset inventati del capitolo 11 |
+
 ## 2. Che cosa fa il `Trader` vendorizzato
 
 ### 2.1 Una barra, nell'ordine
@@ -183,14 +195,14 @@ barra t+1: update(t+1) esegue a_t
 
 Gli stati sono `IDLE`, `BUYING` (in acquisto), `HOPING` (acquistato) e `SELLING` (in vendita) (`trader.js` 12-17).
 
-| Azione alla barra `t` | Effetto subito | Effetto alla barra `t + 1` | Codice |
-|---|---|---|---|
-| `buy` | stato `BUYING`, in ogni stato | si spende `q` × capitale libero all'apertura; se la quantità è almeno 1 si apre una posizione nuova e lo stato diventa `HOPING`, altrimenti resta `BUYING` | `trader.js` 372-401, 434-437 |
-| `buy` ripetuti | ogni volta `BUYING` | una posizione nuova per barra, finché il capitale libero basta | `portfolio.js` 195-199 |
-| `hold` | nulla | nulla; un ordine `BUYING` ancora in attesa si ritenta | `trader.js` 433-437 |
-| `sell` con posizioni | stato `SELLING` | **tutte** le posizioni chiuse al prezzo medio della barra, una sola commissione | `trader.js` 143-195, 403-405, 439-441; `portfolio.js` 207-242 |
-| `sell` senza posizioni | stato `SELLING`: **annulla** un ordine in attesa | nulla | `trader.js` 403-405, 440 |
-| (nessuna) | | stop se il minimo della barra tocca lo stop, take profit se il massimo tocca il take profit, al prezzo della soglia; se scattano entrambi vince lo stop | `portfolio.js` 62-72, 275-300 |
+Per ogni azione decisa alla barra `t`: che cosa succede subito, che cosa alla barra `t + 1`, dove sta nel codice.
+
+- **`buy`.** Subito: stato `BUYING`, da qualunque stato. Alla barra `t + 1`: si spende `q` × capitale libero all'apertura; se la quantità è almeno 1 si apre una posizione nuova e lo stato diventa `HOPING`, altrimenti resta `BUYING` (`trader.js` 372-401, 434-437).
+- **`buy` ripetuti.** Ogni volta `BUYING`; una posizione nuova per barra, finché il capitale libero basta (`portfolio.js` 195-199).
+- **`hold`.** Subito nulla. Alla barra `t + 1` nulla, ma un ordine `BUYING` ancora in attesa si ritenta (`trader.js` 433-437).
+- **`sell` con posizioni.** Subito: stato `SELLING`. Alla barra `t + 1`: **tutte** le posizioni chiuse al prezzo medio della barra, con una sola commissione (`trader.js` 143-195, 403-405, 439-441; `portfolio.js` 207-242).
+- **`sell` senza posizioni.** Subito: stato `SELLING`, che **annulla** un ordine in attesa. Alla barra `t + 1` nulla (`trader.js` 403-405, 440).
+- **Senza nessuna azione**, a ogni barra: stop se il minimo della barra tocca lo stop, take profit se il massimo tocca il take profit, al prezzo della soglia; se scattano entrambi vince lo stop (`portfolio.js` 62-72, 275-300).
 
 ### 2.3 Fatti verificati sul codice
 
@@ -200,11 +212,15 @@ Gli stati sono `IDLE`, `BUYING` (in acquisto), `HOPING` (acquistato) e `SELLING`
 - **F-code-4 Identificativi non ripetibili.** `Position.id` contiene `Date.now()` e un contatore del modulo (`portfolio.js` 7, 22): due corse identiche hanno id diversi. Il registro delle operazioni usa `Date.now()` se il tempo della barra non è finito (`trader.js` 31-35). Le tracce del capitolo 9 escludono `id`.
 - **F-code-5 Quota non controllata.** `Broker.buy` aggiunge la posizione (`trader.js` 124) **prima** che `buyOperation` controlli il costo contro il capitale (389-392). Con `q` = 1,5 la posizione nasce ma il capitale non scende e lo stato resta `BUYING`: una posizione gratuita, ripetuta a ogni barra perché lo stato resta `BUYING` (lettura del codice); con quota non finita quantità e capitale diventano `NaN` (tabella in 5).
 - **F-code-6 Chiave delle posizioni.** `getKey()` usa lo stop (`portfolio.js` 117-119) per separare stop e take profit della stessa barra (280-283); le chiavi si calcolano nella stessa chiamata dagli stessi oggetti, quindi alzare uno stop (stop mobile) non confonde il filtro.
-- **F-code-7 Unità di tempo.** In SwarmTrader il tempo `t` delle barre è in **millisecondi** (`dataTrainer.js` 66, `stockStream.js` 20), mentre `getHoldingPeriodDays` (`portfolio.js` 78-80) e `getYearlyPerformance` (`trader.js` 470) dividono per i secondi di un giorno o di un anno: da venerdì a lunedì risultano 3000 «giorni», la serie ENI dura 9995,9 «anni». La CAGR della strategia (`strategy.js` 62-64) usa lo stesso calcolo: per un periodo fisso cresce con il rendimento totale, quindi l'ordine dei genomi su una stessa serie non cambia, ma valori e medie tra periodi diversi sì. Passato a R5 (#9) per decisione di Luca; il codice vendorizzato non cambia.
+- **F-code-7 Unità di tempo.** In SwarmTrader il tempo `t` delle barre è in **millisecondi** (`dataTrainer.js` 66, `stockStream.js` 20), mentre `getHoldingPeriodDays` (`portfolio.js` 78-80) e `getYearlyPerformance` (`trader.js` 470) dividono per i secondi di un giorno o di un anno: da venerdì a lunedì risultano 3000 «giorni», la serie ENI dura 9995,9 «anni». La CAGR della strategia (rendimento annuo composto, `strategy.js` 62-64) usa lo stesso calcolo: per un periodo fisso cresce con il rendimento totale, quindi l'ordine dei genomi su una stessa serie non cambia, ma valori e medie tra periodi diversi sì. Passato a R5 (#9) per decisione di Luca del 2026-12-20, senza issue nuova; il codice vendorizzato non cambia.
 
 ### 2.4 Consilium `experiment/lb77`
 
-Sul branch `experiment/lb77` di Consilium (commit `2ec7237`, sola lettura) `public/src/trader.js`, `portfolio.js` e `stats.js` sono identici byte per byte ai file vendorizzati; `stockStream.js` differisce solo nel caricamento dei file CSV e in una funzione di date, non nella classe `StockData`. `trader_v2.js` (674 righe) è un `Trader` diverso, con margine e un'uscita a tempo `maxDays` (predefinito 30, riga 376), confrontata con la stessa divisione per i secondi di un giorno (`portfolio_v2.js` 288-300): non è usato da SwarmTrader ed è un precedente, non un modello (9.7).
+Sul branch `experiment/lb77` di Consilium (commit `2ec7237`, sola lettura) `public/src/trader.js`, `portfolio.js` e `stats.js` sono identici byte per byte ai file vendorizzati; `stockStream.js` differisce solo nel caricamento dei file CSV e in una funzione di date, non nella classe `StockData`. `trader_v2.js` (674 righe) è un `Trader` diverso, con **margine** (operazioni in parte a credito, anche sul ribasso) e un'uscita a tempo `maxDays` (predefinito 30, riga 376), confrontata con la stessa divisione per i secondi di un giorno (`portfolio_v2.js` 288-300): non è usato da SwarmTrader ed è un precedente, non un modello (9.7).
+
+### 2.5 Anche il genoma FSM accumula
+
+Il genoma FSM fisso del repository, rigiocato su ENI con il suo `Trader` (`ref/fsm-accumulation.mjs`, motore del repository in sola lettura): 2516 barre, 38 posizioni aperte in tutto, al massimo 3 insieme, più di una posizione in 1326 barre (`out/fsm-accumulation.md`). L'accumulo non è quindi un effetto della regola lineare ma del `Trader` di oggi, che il confronto con il genoma FSM (E4, E6) deve conservare.
 
 ## 3. Dal punteggio all'azione
 
@@ -214,27 +230,27 @@ Con il centro `b` la semi-ampiezza della zona di attesa vale 1 per costruzione (
 
 ### 3.2 Le famiglie di regole
 
-«Q2 di R1 alla lettera»: memoria solo negli indicatori, nessuno stato di portafoglio, nessuno stato ricorrente libero (`decisions/2026-10-18-genome-form-linear-score`). Con Q-L2 solo le regole compatibili alla lettera possono stare nel livello base.
+«Q2 di R1 alla lettera»: memoria solo negli indicatori, nessuno stato di portafoglio, nessuno stato ricorrente libero (`decisions/2026-10-18-genome-form-linear-score`). Con Q-L2 solo le regole compatibili alla lettera possono stare nel livello base, e lo sono solo quelle che non leggono nulla oltre agli indicatori: R-A e R-F. La colonna «Legge» dice che cosa legge ciascuna in più.
 
-| Famiglia | Regola | Legge | Q2 di R1 alla lettera | Contiene R-A | Geni | Dove |
-|---|---|---|---|---|---|---|
-| R-A due soglie | `buy` se `s > θ+`, `sell` se `s < θ-` | nulla | sì | è R-A | 15 | livello base |
-| R-C' limite di posizioni | come R-A, `buy` solo se `n_t < N` | `n_t` | no | sì, `N` = ∞ | 15 (+1 se `N` gene) | evoluto |
-| R-C dentro o fuori [1] | come R-C', e `sell` solo se `n_t > 0` | `n_t` | no | no: con `N` = ∞ differisce (9.5) | 15 | evoluto, come R-C' più l'interruttore «vendita solo con posizioni» |
-| R-D scala di ingressi | `buy` se `s > θ+ + δ n_t` | `n_t` | no | sì, `δ` = 0 | 16 | evoluto |
-| R-E conferma | `buy` (o `sell`) se la condizione vale da `m` barre | punteggi passati | no | sì, `m` = 1 | 15 (+1) | evoluto |
-| pausa | `buy` solo se l'ultimo `buy` deciso ha più di `r` barre | decisioni passate | no | sì, `r` = 0 | 15 (+1) | evoluto |
-| R-B attraversamento | `buy` solo quando `s` entra sopra `θ+` | punteggio precedente | no | no, nessun valore la riduce | 15 | esclusa |
-| R-F soglia unica | `buy` sopra `θ`, altrimenti `sell` | nulla | sì | no | schema nuovo: contraddice Q5 di R3 | esclusa |
-| probabilistica | `buy` con probabilità crescente in `s` | un generatore casuale | no: stato del generatore | solo al limite | 16 | esclusa: replay non deterministico |
-| esposizione obiettivo [3] | `s` fissa la frazione del patrimonio da tenere | portafoglio | no | no | | esclusa: ciclo futuro |
+| Famiglia | Regola | Legge | Contiene R-A | Geni | Dove |
+|---|---|---|---|---|---|
+| R-A due soglie | `buy` se `s > θ+`, `sell` se `s < θ-` | nulla | è R-A | 15 | livello base |
+| R-C' limite di posizioni | come R-A, `buy` solo se `n_t < N` | `n_t` | sì, `N` = ∞ | 15 (+1 se `N` gene) | evoluto |
+| R-C dentro o fuori [1] | come R-C', e `sell` solo se `n_t > 0` | `n_t` | no: con `N` = ∞ differisce (9.5) | 15 | evoluto, come R-C' più l'interruttore «vendita solo con posizioni» |
+| R-D scala di ingressi | `buy` se `s > θ+ + δ n_t` | `n_t` | sì, `δ` = 0 | 16 | evoluto |
+| R-E conferma | `buy` (o `sell`) se la condizione vale da `m` barre | punteggi passati | sì, `m` = 1 | 15 (+1) | evoluto |
+| pausa | `buy` solo se l'ultimo `buy` deciso ha più di `r` barre | decisioni passate | sì, `r` = 0 | 15 (+1) | evoluto |
+| R-B attraversamento | `buy` solo quando `s` entra sopra `θ+` | punteggio precedente | no, nessun valore la riduce | 15 | esclusa |
+| R-F soglia unica | `buy` sopra `θ`, altrimenti `sell` | nulla | no | schema nuovo: contraddice Q5 di R3 | esclusa |
+| probabilistica | `buy` con probabilità crescente in `s` | lo stato di un generatore casuale | solo al limite | 16 | esclusa: replay non deterministico |
+| esposizione obiettivo [3] | `s` fissa la frazione del patrimonio da tenere | portafoglio | no | | esclusa: ciclo futuro |
 
-R-A è una regola a soglia come quelle studiate sulle medie mobili [9]. La «banda morta» della letteratura (una regione in cui non si scambia [3]) è la zona di attesa di R-A. Con R-A la posizione si comporta già come un **trigger di Schmitt** [5] (si entra sopra `θ+`, si esce sotto `θ-`, in mezzo si resta), ma ogni `buy` ripetuto apre una posizione in più; l'**isteresi** vera sul numero di posizioni (ignorare un `buy` quando si è già dentro) richiede di leggere `n_t`, cioè R-C' con `N` = 1. Con costi di transazione la letteratura sulle regole evolute usa questo automa a due stati [1] o una posizione precedente come ingresso [2]. La famiglia «soglia che si stanca» dello Step 4 si riduce a R-A solo con `δ` = 0: le altre equivalenze proposte non valgono e non sono riprese.
+R-A è una regola a soglia come quelle studiate sulle medie mobili [9]. La «banda morta» della letteratura (una regione in cui non si scambia [3]) è la zona di attesa di R-A. Con R-A l'essere dentro o fuori dal mercato si comporta già come un **trigger di Schmitt** [5] (si entra sopra `θ+`, si esce sotto `θ-`, in mezzo si resta; stop e take profit a parte), ma ogni `buy` ripetuto riuscito apre una posizione in più; l'**isteresi** vera sul numero di posizioni (ignorare un `buy` quando si è già dentro) richiede di leggere `n_t`, cioè R-C' con `N` = 1. Con costi di transazione la letteratura sulle regole evolute usa questo automa a due stati [1] o una posizione precedente come ingresso [2]. Una famiglia esaminata nella fase esplorativa di questa ricerca, la «soglia che si stanca» (la soglia alta sale di `δ` a ogni acquisto e poi torna giù), si riduce a R-A solo con `δ` = 0: le altre equivalenze proposte allora non valgono e non sono riprese.
 
 ### 3.3 Pareggi, valori non finiti, saturazione
 
-- **Pareggio.** `s_t` uguale a una soglia dà `hold`, con `>` e `<` stretti (come R3). Il segno di `b ± 1` è esatto in virgola mobile.
-- **Non finiti.** La regola controlla `Number.isFinite(s_t)`. Senza controllo `NaN` darebbe `hold` per caso, ma `+∞` darebbe `buy` e `-∞` `sell` (`out/facts.md`). Con la regola di salto del catalogo gli ingressi sono sempre finiti (0 valori non finiti per G1 su ENI, anche nella barra piatta, 11.8): il controllo non cambia nessuna decisione oggi.
+- **Pareggio.** `s_t` uguale a una soglia dà `hold`, con `>` e `<` stretti (come R3). Il segno di `b ± 1` è esatto in virgola mobile, quindi con pesi nulli (`s` = 0) le tre classi di S5 sono esatte (R3).
+- **Non finiti.** La regola controlla `Number.isFinite(s_t)`. Senza controllo `NaN` darebbe `hold` per caso, ma `+∞` darebbe `buy` e `-∞` `sell` (`out/facts.md`). Con la regola di salto del catalogo gli ingressi sono finiti (R3, capitolo 6; 0 valori non finiti per G1 su ENI, anche nella barra piatta, 11.8): il controllo non cambia nessuna decisione di G1 su ENI.
 - **Saturazione.** Una funzione crescente applicata a punteggio e soglie (per esempio `tanh`) dà le stesse decisioni solo in aritmetica esatta: in virgola mobile può creare pareggi (`tanh` di 2 e di 2,0000000000000004 coincidono). Conta, e rompe S1 se non è scalata, solo dentro una quota legata al segnale.
 
 ## 4. Posizione aperta e memoria della strategia
@@ -265,7 +281,7 @@ Il vincolo `0 < q ≤ 1` e finito vale quindi per **ogni** quota scritta nel `Tr
 
 ## 6. Le decisioni durante l'avvio
 
-L'**avvio** di un ingresso è il numero di barre in cui la sua media dipende dal primo valore per più del 5 %: con coefficiente `c`, `n = ⌈ln 0,05 / ln(1 - c)⌉` (5 barre con età media 1, 14 con 4, 29 con 9; R3). Le opzioni sono in [Q14](#q14-decisioni-durante-lavvio): W1 dalla barra 1, W2 da una barra `L` uguale per tutti, W3 da `L(g)` = il più lungo avvio tra gli ingressi con peso non nullo (`L(g)` = 0 se tutti i pesi sono nulli). Una quarta, W4 con `L` gene, aggiunge un gene intero e lega R4 a R6: non proposta. Con W3 un `τ` di peso nullo non cambia le decisioni solo perché non entra nel massimo; contandolo, S4 si rompe (11.12). Durante l'`hold` forzato non ci sono ordini pendenti, perché all'inizio non ce ne sono. Il valore neutro esposto dagli ingressi nell'avvio resta quello del catalogo (3.3). La lunghezza `L` è di R6.
+L'**avvio** di un ingresso è il numero di barre in cui la sua media dipende dal primo valore per più del 5 %: con coefficiente `c`, `n = ⌈ln 0,05 / ln(1 - c)⌉` (5 barre con età media 1, 14 con 4, 29 con 9, 152 con 50, la memoria più lunga ammessa; R3). Le opzioni sono in [Q14](#q14-decisioni-durante-lavvio): W1 dalla barra 1, W2 da una barra `L` uguale per tutti, W3 da `L(g)` = il più lungo avvio tra gli ingressi con peso non nullo (`L(g)` = 0 se tutti i pesi sono nulli). Una quarta, W4 con `L` gene, aggiunge un gene intero e lega R4 a R6: non proposta. Con W3 un `τ` di peso nullo non cambia le decisioni solo perché non entra nel massimo; contandolo, S4 si rompe (11.12). Durante l'`hold` forzato non ci sono ordini pendenti, perché all'inizio non ce ne sono. Il valore neutro esposto dagli ingressi nell'avvio resta quello del catalogo (3.3). La lunghezza `L` è di R6.
 
 ## 7. Agitazione (ATR) e ingressi fuori dalla somma
 
@@ -299,20 +315,20 @@ La **traccia** di un genoma su una serie è, per ogni barra dalla 1: la decision
 
 Quali estensioni studiare per prime è [Q16](#q16-prime-estensioni-del-livello-evoluto). Ordine dei passi in una barra del livello evoluto: `update` (con la vendita parziale, se accesa) → stop mobile e stop ATR sulle posizioni aperte → decisione con le estensioni → quota scritta prima di `buy()` → annullamento dell'ordine pendente. L'ordine dei calcoli fa parte della versione del decodificatore: per esempio `(b + 1) + δ n` e `b + (1 + δ n)` possono differire nell'ultimo bit e cambiare un pareggio.
 
-| Estensione | Equazione | Intervallo | Spenta con | Geni | Legge | Simmetrie |
-|---|---|---|---|---|---|---|
-| R-C' limite di posizioni | `buy` se `s > θ+` e `n_t < N` | `N` intero ≥ 1 | `N` = ∞ | 0 o 1 intero | `n_t` | S1 sì; S5: `b` < -1 tiene `N` posizioni |
-| vendita solo con posizioni | `sell` se `s < θ-` e `n_t > 0` | sì/no | no | 0 | `n_t` | S5 invariata |
-| R-D scala di ingressi | `buy` se `s > (b + 1) + δ n_t` | `δ` ≥ 0, in semi-ampiezze | `δ` = 0 | 1 | `n_t` | S1 sì solo con `δ` in semi-ampiezze |
-| R-E conferma | `buy` se `s > θ+` nelle ultime `m` barre (idem `sell`) | `m` intero ≥ 1 | `m` = 1 | 0 o 1 intero | punteggi passati | S1 sì |
-| pausa | `buy` solo se `t - ℓ > r`, `ℓ` ultimo `buy` deciso | `r` intero ≥ 0 | `r` = 0 | 0 o 1 intero | decisioni passate | S1 sì |
-| ordine minimo [4] | `buy` solo se `q_t` × capitale libero ≥ `C_min` | `C_min` ≥ 0 euro | `C_min` = 0 | 0 (costante, legata ai costi del `Broker`) | capitale | nessuna |
-| uscita a tempo | `sell` se `n_t > 0` e la posizione più vecchia ha almeno `T` barre | `T` intero ≥ 1 | `T` = ∞ | 1 intero | età in barre | nessuna |
-| quota legata al segnale | `q_t = min(q_max, max(q_min, q0 + κ (s_t - (b + 1))))` scritta prima di `buy()` | `0 ≤ q_min ≤ q0 ≤ q_max ≤ 1`, `κ` ≥ 0 per semi-ampiezza | `κ` = 0 e `q0` uguale nei bit a `q` | da 1 a 3 | nulla | S1 sì con `κ` per semi-ampiezza; S6 |
-| stop mobile | `stop_t = max(stop_(t-1), (1 - SL)(o + α (H_max - o)))` | `α` in [0, 1] | `α` = 0 | 1 | massimo dall'ingresso | S6; inerte con `SL` = 1 |
-| stop ATR | `stop_t = max(stop_(t-1), H_max - μ ATR_t)` se finito | `μ` > 0, memoria in [ln 0,5; ln 50] | `μ` = ∞ | 2 | ATR | S4 invariata (l'ATR non è uno dei 7) |
-| annullamento dell'ordine pendente | se `a_t ≠ buy` e stato `BUYING`: stato `IDLE` | sì/no | no | 0 | stato del `Trader` | nessuna |
-| vendita parziale | `sell` chiude le `⌈f n_t⌉` posizioni più vecchie, poi stato `IDLE` | `f` in (0, 1] | `f` = 1 | 1 | posizioni | S6 |
+Per ogni estensione: equazione, intervallo dei parametri, valore che la spegne, geni in più, che cosa legge oltre agli indicatori, effetto sulle simmetrie.
+
+- **R-C' limite di posizioni.** `buy` se `s > θ+` e `n_t < N`. Intervallo: `N` intero ≥ 1. Spenta con: `N` = ∞. Geni: 0 o 1 intero. Legge: `n_t`. Simmetrie: S1 sì; S5: `b` < -1 tiene `N` posizioni.
+- **Vendita solo con posizioni.** `sell` se `s < θ-` e `n_t > 0`. Intervallo: sì/no. Spenta con: interruttore spento. Geni: 0. Legge: `n_t`. Simmetrie: S5 invariata.
+- **R-D scala di ingressi.** `buy` se `s > (b + 1) + δ n_t`. Intervallo: `δ` ≥ 0, in semi-ampiezze. Spenta con: `δ` = 0. Geni: 1. Legge: `n_t`. Simmetrie: S1 sì solo con `δ` in semi-ampiezze.
+- **R-E conferma.** `buy` se `s > θ+` nelle ultime `m` barre (idem `sell`). Intervallo: `m` intero ≥ 1. Spenta con: `m` = 1. Geni: 0 o 1 intero. Legge: punteggi passati. Simmetrie: S1 sì.
+- **Pausa.** `buy` solo se `t - ℓ > r`, `ℓ` ultimo `buy` deciso. Intervallo: `r` intero ≥ 0. Spenta con: `r` = 0. Geni: 0 o 1 intero. Legge: decisioni passate. Simmetrie: S1 sì.
+- **Ordine minimo [4].** `buy` solo se `q_t` × capitale libero ≥ `C_min`. Intervallo: `C_min` ≥ 0 euro. Spenta con: `C_min` = 0. Geni: 0 (costante, legata ai costi del `Broker`). Legge: capitale. Simmetrie: nessuna.
+- **Uscita a tempo.** `sell` se `n_t > 0` e la posizione più vecchia ha almeno `T` barre. Intervallo: `T` intero ≥ 1. Spenta con: `T` = ∞. Geni: 1 intero. Legge: età in barre. Simmetrie: nessuna.
+- **Quota legata al segnale.** `q_t = min(q_max, max(q_min, q0 + κ (s_t - (b + 1))))` scritta prima di `buy()`. Intervallo: `0 ≤ q_min ≤ q0 ≤ q_max ≤ 1`, `κ` ≥ 0 per semi-ampiezza. Spenta con: `κ` = 0 e `q0` uguale nei bit a `q`. Geni: da 1 a 3. Legge: nulla. Simmetrie: S1 sì con `κ` per semi-ampiezza; S6.
+- **Stop mobile.** `stop_t = max(stop_(t-1), (1 - SL)(o + α (H_max - o)))`. Intervallo: `α` in [0, 1]. Spenta con: `α` = 0. Geni: 1. Legge: massimo dall'ingresso. Simmetrie: S6; inerte con `SL` = 1.
+- **Stop ATR.** `stop_t = max(stop_(t-1), H_max - μ ATR_t)` se finito. Intervallo: `μ` > 0, memoria in [ln 0,5; ln 50]. Spenta con: `μ` = ∞. Geni: 2. Legge: ATR. Simmetrie: S4 invariata (l'ATR non è uno dei 7).
+- **Annullamento dell'ordine pendente.** Se `a_t ≠ buy` e stato `BUYING`: stato `IDLE`. Intervallo: sì/no. Spenta con: interruttore spento. Geni: 0. Legge: stato del `Trader`. Simmetrie: nessuna.
+- **Vendita parziale.** `sell` chiude le `⌈f n_t⌉` posizioni più vecchie, poi stato `IDLE`. Intervallo: `f` in (0, 1]. Spenta con: `f` = 1. Geni: 1. Legge: posizioni. Simmetrie: S6.
 
 `o` è l'apertura d'ingresso della posizione, `H_max` il massimo dalla barra d'ingresso alla barra `t`. L'**uscita a tempo** è in **barre** (indice della barra d'ingresso), mai con `getHoldingPeriodDays` o `maxDays`, che con il tempo in millisecondi scadrebbero dopo circa 43 minuti, cioè alla barra dopo (F-code-7). La **quota legata al segnale** si calcola solo dopo il controllo di finitezza di `s_t` (con `κ` = 0, `0 · ∞` sarebbe `NaN`), e `min` e `max` la tengono in [`q_min`, `q_max`] con `q_max ≤ 1` (vincolo di 5).
 
@@ -585,9 +601,9 @@ G1 su ENI, 2516 barre decise, nessun rendimento: quante decisioni, quanti acquis
 | K2 | R-A (base) | 364 | 439 | 1713 | 363 | 34 |
 | K2 | R-C' con N = 1 | 64 | 439 | 2013 | 64 | 1 |
 
-### 11.11 Le regole dello Step 4 rifatte
+### 11.11 Le regole della fase esplorativa, rifatte
 
-I numeri esplorativi dello Step 4 (Alternativa 1) rifatti con la quota dichiarata (`ref/alt1.mjs`), G1 su ENI. Con K1:
+I conteggi della fase esplorativa di questa ricerca (R-A contro R-C, R-C', R-E e pausa) rifatti con la quota dichiarata (`ref/alt1.mjs`), G1 su ENI. Con K1:
 
 <!-- out: alt1.md 1 -->
 | Regola | buy decisi | acquisti eseguiti | eseguiti senza buy il giorno prima | posizioni aperte al massimo | barre con più di una posizione | acquisti sotto 1552,63 euro |
@@ -655,11 +671,11 @@ S5, pesi tutti nulli (punteggio sempre 0), su ENI:
 
 ## 12. Che cosa non si è potuto accertare
 
-- **Serializzazione in Consilium** (5, B-4): se l'evoluzione di Consilium salva e rilegge i `Trader` in JSON, un take profit infinito scatta subito. Lo accerta E3.
+- **Serializzazione in Consilium** (5): se l'evoluzione di Consilium salva e rilegge i `Trader` in JSON, un take profit infinito scatta subito. Lo accerta E3.
 - **CAGR in Consilium** (F-code-7): l'effetto del tempo in millisecondi è misurato in SwarmTrader; in Consilium è solo letto nel codice (`portfolio_v2.js` 288-300). Lo accerta R5.
 - **Stop sopra il massimo con lo stop mobile** (9.7): mostrato su F3, non misurato su genomi diversi da quelli degli esempi.
 - **Fonti** (Riferimenti): [1] e [2] sono letti; [3]-[7] e [9] solo in abstract, scheda o definizione; [8] non letto. Nessuna è usata come prova che una regola guadagni di più.
-- **Verifica indipendente e letture simulate** (AC-10, AC-13 del ciclo): non ancora fatte.
+- **Verifica indipendente e letture simulate** (criteri AC-10 e AC-13 del ciclo di lavoro): non ancora fatte.
 
 ## 13. Domande per Luca
 
@@ -673,27 +689,39 @@ Le domande sono scritte per intero in «In breve»; qui l'elenco, con dove nasco
 | [Q15 ATR e ingressi fuori dalla somma](#q15-atr-e-ingressi-fuori-dalla-somma) | (b) solo nel livello evoluto, come stop | 7 |
 | [Q16 Prime estensioni del livello evoluto](#q16-prime-estensioni-del-livello-evoluto) | (a) accumulo e ordine pendente | 9 |
 
-Già decise da Luca il 2026-12-20: Q-L1 (adattatore = `Trader` esteso) e Q-L2 (livello base senza stato). La regola R-A del livello base segue da Q-L2: è l'unica della tabella di 3.2 compatibile con Q2 di R1 alla lettera e con Q5 di R3; Luca la conferma con la scelta finale, registrata nel file del ciclo.
+Già decise da Luca il 2026-12-20: Q-L1 (adattatore = `Trader` esteso), Q-L2 (livello base senza stato) e la nota sulla CAGR passata a R5 (F-code-7). La regola R-A del livello base segue da Q-L2: è l'unica della tabella di 3.2 compatibile con Q2 di R1 alla lettera e con Q5 di R3; Luca la conferma con la scelta finale, registrata nel file del ciclo.
 
 ## Glossario
 
+- **Acquisto «polvere»:** acquisto piccolo fatto con il capitale avanzato, sotto 1552,63 €, dove la commissione minima pesa più dello 0,19 %.
 - **ATR** (average true range): media dell'ampiezza della barra, contando anche il salto dalla chiusura precedente; misura quanto si agita il prezzo [8].
+- **Automa «dentro o fuori»:** regola con due stati, in posizione o fuori; un segnale ripetuto nello stato in cui porta già è ignorato [1]. Qui è R-C con `N` = 1.
 - **Avvio:** barre iniziali in cui una media dipende ancora dal primo valore per più del 5 %.
 - **Banda morta:** intervallo del segnale in cui non si fa nulla; qui è la zona di attesa tra le soglie.
+- **Barra:** un giorno di borsa, con apertura, massimo, minimo, chiusura e volume (numero di azioni scambiate).
 - **Capitale libero:** il denaro non investito; la quota si applica a questo, non al patrimonio.
+- **CAGR:** rendimento annuo composto, il tasso annuo costante che darebbe lo stesso guadagno totale (F-code-7).
 - **Commissione minima:** costo fisso di 2,95 € per ordine, che pesa più dello 0,19 % sotto 1552,63 €.
+- **Genoma FSM:** il genoma fisso di Consilium che SwarmTrader rigioca oggi, una macchina a stati finiti; termine di confronto della strategia nuova.
 - **Isteresi:** la decisione dipende anche dallo stato (dentro o fuori), così non oscilla con il segnale.
 - **Livello base / livello evoluto:** la regola R-A sul `Trader` di oggi / regole più ricche su un `Trader` esteso, che con le estensioni spente danno la stessa traccia.
+- **Margine:** operare in parte a credito presso l'intermediario, con la possibilità di guadagnare anche dal ribasso; lo usa solo `trader_v2.js` (2.4).
 - **Ordine pendente:** un acquisto deciso che non si è potuto eseguire e resta in attesa nello stato `BUYING`.
+- **Parità (E6):** Consilium e SwarmTrader, con lo stesso genoma e la stessa serie, danno le stesse decisioni e le stesse esecuzioni.
+- **Plusvalenza:** guadagno realizzato vendendo sopra il prezzo d'acquisto; il `Broker` vi applica una tassa del 26 % (2.3).
+- **Portafoglio:** l'insieme delle posizioni aperte.
 - **Posizione:** un gruppo di azioni comprate con lo stesso ordine, con il suo prezzo d'ingresso, stop e take profit.
 - **Prezzo medio della barra:** `(apertura + massimo + minimo + chiusura)/4`, il prezzo delle vendite su segnale.
 - **Quota investita:** frazione del capitale libero spesa a ogni acquisto.
 - **Stop loss / take profit:** vendita automatica di una posizione quando il minimo della barra scende alla soglia di perdita, o il massimo sale alla soglia di guadagno.
 - **Stop mobile:** stop che sale con il massimo raggiunto dalla posizione e non scende mai.
+- **Stop «ottimista»:** lo stop chiude al prezzo della soglia anche quando il prezzo è già saltato più in basso (F-code-1, 11.4).
 - **Traccia:** tutto ciò che il `Trader` registra barra per barra (9.1).
 - **Trigger di Schmitt:** circuito con due soglie, una per accendersi e una per spegnersi [5].
 - **ulp:** la distanza tra un numero in virgola mobile e il successivo; «un ulp sotto» è il numero immediatamente più piccolo.
 - **Vendita parziale:** vendere solo una parte delle posizioni aperte.
+- **Versione del decodificatore:** l'etichetta di R3 che fissa come i geni diventano decisioni (formule, regola, costanti del `Trader`); cambiarla cambia tutti gli hash.
+- **Zona di attesa:** l'intervallo tra le soglie `b - 1` e `b + 1`, dove la decisione è `hold`; la sua semi-ampiezza vale 1.
 
 ## Riferimenti al codice
 
@@ -709,12 +737,12 @@ Già decise da Luca il 2026-12-20: Q-L1 (adattatore = `Trader` esteso) e Q-L2 (l
 
 ## Riferimenti
 
-- [1] F. Allen, R. Karjalainen, *Using genetic algorithms to find technical trading rules*, Journal of Financial Economics 51, 245-271, 1999. https://www.cs.montana.edu/courses/spring2007/536/materials/Lopez/genetic.pdf — **letto** (Step 4 del ciclo): regola «dentro o fuori», segnale ripetuto nello stesso stato ignorato.
-- [2] J. Moody, M. Saffell, *Reinforcement Learning for Trading*, NIPS 11, 917-923, 1998. https://papers.nips.cc/paper_files/paper/1998/file/4e6cd95227cb0c280e99a195be5f6615-Paper.pdf — **letto** (Step 4): posizione precedente come ingresso della decisione, con costi di transazione.
+- [1] F. Allen, R. Karjalainen, *Using genetic algorithms to find technical trading rules*, Journal of Financial Economics 51, 245-271, 1999. https://www.cs.montana.edu/courses/spring2007/536/materials/Lopez/genetic.pdf — **letto** il 2026-12-20: regola «dentro o fuori», segnale ripetuto nello stesso stato ignorato.
+- [2] J. Moody, M. Saffell, *Reinforcement Learning for Trading*, NIPS 11, 917-923, 1998. https://papers.nips.cc/paper_files/paper/1998/file/4e6cd95227cb0c280e99a195be5f6615-Paper.pdf — **letto** il 2026-12-20: posizione precedente come ingresso della decisione, con costi di transazione.
 - [3] M. H. A. Davis, A. R. Norman, *Portfolio Selection with Transaction Costs*, Mathematics of Operations Research 15(4), 676-713, 1990 — **solo da citazioni**: regione di non scambio con costi proporzionali.
 - [4] A. Dixit, *Entry and Exit Decisions under Uncertainty*, Journal of Political Economy 97(3), 620-638, 1989. https://econpapers.repec.org/RePEc:ucp:jpolec:v:97:y:1989:i:3:p:620-38 — **solo scheda**: costi di entrata e di uscita danno due soglie e una banda d'inazione, motivo dell'estensione «ordine minimo».
 - [5] O. H. Schmitt, *A thermionic trigger*, Journal of Scientific Instruments 15(5), 156-158, 1938, DOI 10.1088/0950-7671/15/5/302 — **solo il record del DOI**.
 - [6] K. M. Kaminski, A. W. Lo, *When do stop-loss rules stop losses?*, Journal of Financial Markets 18, 234-254, 2014, DOI 10.1016/j.finmar.2013.07.001 — **solo abstract**: contesto per gli stop, nessuna conclusione per questo documento.
-- [7] *Chandelier Exit*, StockCharts ChartSchool, https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/chandelier-exit — pagina divulgativa, **letta per la definizione** (Step 4): stop al massimo dall'ingresso meno 3 ATR.
+- [7] *Chandelier Exit*, StockCharts ChartSchool, https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/chandelier-exit — pagina divulgativa, **letta per la definizione** il 2026-12-20: stop al massimo dall'ingresso meno 3 ATR.
 - [8] J. W. Wilder, *New Concepts in Technical Trading Systems*, 1978 — **non letto**; definizione dell'ATR come la riporta [7].
 - [9] W. Brock, J. Lakonishok, B. LeBaron, *Simple Technical Trading Rules and the Stochastic Properties of Stock Returns*, Journal of Finance 47(5), 1731-1764, 1992. https://ideas.repec.org/a/bla/jfinan/v47y1992i5p1731-64.html — **solo scheda**: regole a soglia su medie mobili; i dettagli delle bande sono `[fonte da verificare]`.

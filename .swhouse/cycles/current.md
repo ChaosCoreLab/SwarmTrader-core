@@ -682,3 +682,69 @@ Rilievi del Destroyer: Step 6 omesso per track (Step 1); i casi limite del Criti
 - Conferma della regola base R-A (segue da Q-L2) con la scelta finale (AC-16).
 
 **Prossimo step:** Step 8 — OPTIMIZER
+
+## Step 8 — OPTIMIZER: Improve the Solution
+
+**Agent:** claude-opus-5-5 (subagent)
+**Confidence:** Medium-High — nessun numero, proposta, opzione, decisione o risposta registrata è cambiato: l'insieme dei numeri del documento è identico a quello dello Step 7 (confronto con `grep` dei numeri: compaiono solo i nuovi titoli 1.3 e 2.5), le 21 tabelle di dati restano uguali a `out/` e `check-doc.mjs` passa 10/10 senza modifiche allo script. Non sale a High perché la lettura «da Luca» l'ha fatta lo stesso modello che ha scritto le correzioni (AC-13 resta da fare), e la resa a 390 px non è provata in un browser (Jekyll non installato).
+**Assunzioni**
+- Compito dello step: migliorare il documento senza cambiare numeri, proposte, opzioni, decisioni o risposte; «In breve» verso circa 1700 parole spostando dettaglio fuori; ogni termine finanziario spiegato una volta e glossario completo; Q12-Q16 autosufficienti, senza opzioni che contengano la scelta di un'altra domanda (AC-11); nomi coerenti; tabelle leggibili a 390 px; affermazioni non più larghe di ciò che gli script provano.
+- Copia del documento dello Step 7 fuori dal repository: `/home/luca/Workspace/swarmtrader-r4-work/notes/step8-genome-decision-rule.step7.md`.
+- Parole contate con `ref/check-doc.mjs` (testo e tabelle, codice escluso).
+
+### Modifiche
+
+| # | Dove | Problema | Correzione |
+|---|---|---|---|
+| O1 | Apertura | «genoma FSM» usato in «In breve» senza definizione | Una frase nell'apertura (fuori da «In breve»): genoma fisso di Consilium, macchina a stati finiti, termine di confronto; voce di glossario |
+| O2 | Capitolo 1 | Sigle R5-R7, E2-E6, S1-S6, V…, L2, W1-W4, F-code-n, G1, F1-F4 usate senza elenco (lezione P18 del ciclo 012) | Nuova **1.3 Sigle** (tabella a 2 colonne); rimando dai «Segni usati» |
+| O3 | «In breve», `Trader` | «identici a quelli di Consilium» più largo del controllato | «identici a quelli del branch `experiment/lb77` di Consilium, 2.4» |
+| O4 | «In breve», `Trader` | «polvere» usato senza definizione; 34 posizioni ripetute in Q12; fatto sull'FSM con dettagli di script | «polvere» definito in una frase (84 su 190, G1 definito come genoma d'esempio di R3); 34 lasciato solo in Q12; i numeri dell'FSM spostati in una nuova **2.5** (stessi numeri, `out/fsm-accumulation.md`); tassa dello 0,1 % e formula del prezzo medio rimandate a 2.3 e al glossario |
+| O5 | «In breve», livello base | «Restano le simmetrie S1-S6 (11.12)»: 11.12 controlla S1, S4, S5, S6, non S2 e S3; «ingressi sempre finiti» più largo della misura | «con le loro condizioni (8)»; la frase sul controllo «finito» tolta da «In breve» (resta nel codice della regola e in 3.3, dove ora dice «nessuna decisione di G1 su ENI» e cita R3 capitolo 6) |
+| O6 | «In breve», livello evoluto | «si ottiene esattamente la traccia» senza dire su che cosa poggia | «uguale nei bit»; prova a parole (9.3) e script con 0 differenze su 210 corse che vede ogni valore «netto» sbagliato (9.4) |
+| O7 | «In breve», tabella delle estensioni | 4 colonne e 12 righe; geni ripetuti in 9.2 e in Q16 | Tabella a 3 colonne con le 8 estensioni nominate dalle domande; le altre 4 nominate in una frase con rimando a 9.2; la frase sui costi spostata nel problema di Q16 (dove serve per scegliere) |
+| O8 | «In breve», Già deciso | La nota sulla CAGR non serve a scegliere | Spostata: resta in F-code-7 (con la data e «senza issue nuova»), nel capitolo 10 e nel capitolo 13; CAGR spiegata in 2.3 e nel glossario |
+| O9 | Q12, Q13, Q15 | Totali di geni che presuppongono le scelte di altre domande («16 geni» in Q12 b vale solo con Q13 a/b e Q15 a/b; «17» in Q13 c solo con Q12 a; «16» in Q15 c) | Ogni opzione dice quanti geni **aggiunge**; una frase in testa alle domande dice che il base parte da 15 |
+| O10 | Q13 (a) | «0 chiusure per stop e 80 per take profit» misurati con `q` = 0,99617, cioè con Q12 a, non detto | «Con G1 su ENI e `q` = 0,99617 (Q12 a)» |
+| O11 | Q12 proposta | «stesso `Trader` con gli stessi numeri»: con la proposta di Q13 (b) gli stop non sono quelli dell'FSM | «usa la stessa quota» |
+| O12 | Q14, Q15, Q16 effetto | AC-11 chiede l'effetto su livello di `Trader` ed E6; mancava in Q14, Q15 e in parte in Q16 | Q14: nessun gene, stesso `Trader`, regola nella versione del decodificatore (capitolo 8); Q15: con tutte e tre il base resta sul `Trader` vendorizzato; Q16: parità E6 sul livello base (9.6); E6 spiegata alla prima occorrenza in Q12 |
+| O13 | Q14 problema | «età media» (termine di R3) non spiegato; quattro coppie di numeri | «fino a 29 barre per G1, fino a 152 con la memoria più lunga ammessa da R3»; le coppie restano nel capitolo 6, che ora ha anche 152 con 50 |
+| O14 | Q15 / Q16 | Lo stop ATR di Q15 (b) non compariva in nessun gruppo di Q16: si poteva leggere come scelto o escluso da Q16 | Q16: «Lo stop ATR dipende da Q15 e non è in questi gruppi» |
+| O15 | Q16 (a) | «0 geni con costanti» | «nessun gene con `N` costante» (è l'unico parametro che può essere gene) |
+| O16 | 2.2 | Tabella a 4 colonne con celle lunghe, illeggibile a 390 px | Elenco puntato, stesso contenuto e stesse righe di codice |
+| O17 | 3.2 | Tabella a 7 colonne | 6 colonne: «Q2 di R1 alla lettera» tolta e detta in una frase (sì solo per R-A e R-F, le righe che non leggono nulla: come prima); «trigger di Schmitt» precisato «stop e take profit a parte» e «`buy` ripetuto riuscito» |
+| O18 | 3.2, 11.11, 12, Riferimenti | Gergo del processo («dello Step 4», «Alternativa 1», «B-4», «(Step 4 del ciclo)»), e la «soglia che si stanca» mai definita | «fase esplorativa di questa ricerca», con la soglia che si stanca descritta in una frase; titolo 11.11 «Le regole della fase esplorativa, rifatte»; «letto il 2026-12-20» nei riferimenti |
+| O19 | 3.3 | «Il segno di `b ± 1` è esatto» senza dire a che cosa serve | «quindi con pesi nulli le tre classi di S5 sono esatte (R3)», frase di R3 capitolo 6 |
+| O20 | 9.2 | Tabella a 7 colonne e 12 righe, la più larga del documento | Elenco puntato con frase di lettura: per ogni estensione equazione, intervallo, spegnimento, geni, che cosa legge, simmetrie; «no» della colonna «Spenta con» scritto «interruttore spento» |
+| O21 | 2.4 | «margine» non spiegato | Spiegato sul posto e nel glossario |
+| O22 | Glossario | Mancavano acquisto «polvere», automa «dentro o fuori», barra, CAGR, genoma FSM, margine, parità (E6), plusvalenza (2.3), portafoglio, stop «ottimista», versione del decodificatore, zona di attesa | 12 voci aggiunte (da 17 a 29), in ordine alfabetico |
+
+### Parole
+
+| Misura | Step 7 | Step 8 |
+|---|---|---|
+| «In breve» | 1826 | **1771** |
+| documento (testo e tabelle) | 9859 | 10587 |
+| righe | 721 | 749 |
+
+«In breve» scende di 55 parole, non fino alle circa 1700 dell'obiettivo: ne ho tolte o spostate circa 180 (34 posizioni ripetute, FSM in 2.5, tassa e formula del prezzo medio, controllo «finito», 4 righe e una colonna della tabella delle estensioni, costi, nota CAGR, totali di geni) ma ne ho aggiunte circa 125 dove AC-11 e AC-14 le chiedono: effetto su `Trader` ed E6 in Q14-Q16, condizioni «con Qx» in Q13 (a), definizione di «polvere» e di E6, stop ATR in Q16. Scendere ancora toglierebbe criteri o effetti delle domande, l'errore che `errors/2026-11-15-summary-grew-past-reading-target` indica di non fare. Il documento cresce di 728 parole fuori da «In breve» (sigle, glossario, 2.5, frasi di lettura degli elenchi).
+
+### Controlli
+
+| Controllo | Uscita | Esito |
+|---|---|---|
+| `node ref/check-doc.mjs` (cartella di lavoro; script **non modificato**: il nuovo titolo 11.11 non è un'ancora collegata) | 10 PASS: 23 collegamenti interni (9 distinti) risolti, «In breve» 1771 parole, 21 tabelle = `out/`, 154 numeri della prosa degli esempi in `out/`, Q12-Q16 una volta e collegate, Q-L1 e Q-L2 con data, 9 riferimenti | PASS |
+| Numeri invariati | `grep -oE` dei numeri, documento dello Step 7 contro Step 8: unica differenza i titoli 1.3 e 2.5 | PASS |
+| `npm test` | «# tests 40 / # pass 40 / # fail 0» | PASS |
+| `npm run archimate:check` | «modello "eni-replay" valido (33 elementi, 55 relazioni)», nessun file cambiato | PASS |
+| `git status --short` | solo `docs/architecture/genome-decision-rule.md` e questo file | PASS |
+
+### Che cosa non ho cambiato, e perché
+- **Tabelle di dati larghe** (9.4 a 8 colonne, 11.2-11.4, 11.11, 11.12): sono copiate da `out/` e legate dal controllo 5 di `check-doc.mjs`; ridurle chiede di rigenerare le uscite degli script, fuori da questo step. A 390 px scorrono nel loro riquadro (blocco `<style>`); da guardare in NRC-H03.
+- **Nomi R-A, R-C, R-C', W1-W3, F-code-n**: già coerenti in tutto il documento; ho solo uniformato l'ordine «R-C' limite di posizioni», «R-D scala di ingressi», «R-E conferma» nella tabella di «In breve» e «stop ATR» (era «stop in multipli di ATR»).
+- **Proposte, opzioni, criteri «Per scegliere»**: invariati nel merito; Q-L1 e Q-L2 invariate.
+- **`last_verified`**: lasciato al 2026-12-20, nessuna citazione di codice riletta in questo step.
+- **Durata di lettura** («circa 15 minuti», «un'ora e mezza»): non rimisurata; la dice la prima lettura simulata.
+- **La frase «R-A … unica compatibile con Q2 di R1 alla lettera e con Q5 di R3»** (capitolo 13): vera sulla tabella di 3.2 (R-F è compatibile con Q2 ma non con Q5), lasciata.
+
+**Prossimo step:** Step 9 — SCIENTIST
