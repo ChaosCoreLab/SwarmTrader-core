@@ -594,3 +594,91 @@ Poste dal Coordinator prima dello Step 7 perché cambiano la struttura del livel
 - **CAGR in millisecondi (F-code-7, M-3): nota su R5 (#9).** Nessuna issue nuova; il fatto resta anche nel documento di R4 (capitolo 10) e nella memoria del ciclo.
 
 Vincoli per lo Step 7: proposta del livello base = regola a due soglie di oggi (R-A) sul `Trader` vendorizzato, 15 geni, senza stato; R-C', R-C, adattatore e le altre estensioni nel livello evoluto, ciascuna con il valore che la spegne e una riduzione esatta controllata da uno script che può fallire (A-2).
+
+## Step 7 — BUILDER: Produce a Solution
+
+**Agent:** claude-opus-5-5 (subagent)
+**Confidence:** Medium-High — i fatti sul `Trader` sono riletti sul codice con le righe e misurati con il `Trader` vendorizzato; ogni numero del documento è in `out/` e `check-doc.mjs` passa 10/10; il contenimento è misurato con un controllo che può fallire (ogni valore di spegnimento «netto» sbagliato è visto). Non sale a High perché la verifica indipendente in un altro linguaggio (AC-10), le due letture simulate (AC-13) e la build di Pages (AC-17) non sono ancora fatte, e il `Trader` esteso degli script è un modello, non il componente di E2.
+**Assunzioni**
+- Vincoli applicati: risposte del 2026-12-20 dopo lo Step 1 (più posizioni; livello base sul `Trader` vendorizzato invariato; livello evoluto che lo contiene) e dopo lo Step 5 (Q-L1: l'adattatore è `Trader` esteso; Q-L2: livello base senza stato, posizioni aperte e memoria della strategia solo nel livello evoluto; CAGR a R5). Q-L1 e Q-L2 sono nel documento come decise, con la data, non come domande.
+- Proposta del livello base: R-A sul `Trader` vendorizzato, 15 geni, nessuno stato, schema `lin7-a1-v1` invariato, controllo `Number.isFinite(s_t)` (B-1). Con Q-L2 R-A è l'unica famiglia compatibile alla lettera con Q2 di R1 e con Q5 di R3; Luca la conferma con la scelta finale (AC-16).
+- Domande nuove numerate Q12-Q16, dopo Q1-Q11 di R3 (invariate); scritte per intero una volta in «In breve», collegate dai capitoli d'origine e dall'elenco del capitolo 13 (AC-11, AC-12).
+- Toccati solo i file ammessi dal compito: il documento nuovo e la voce di menu in `_data/docs.yml`. **Non** fatti, perché fuori dai file ammessi in questo step: la riga in `docs/MAP.md` (Step 12) e il collegamento dal capitolo 8 di `genome-encoding.md` che lo Step 3 proponeva.
+- Cartella di lavoro: `/home/luca/Workspace/swarmtrader-r4-work/`. Gli script degli Step 3-5 non sono importati né copiati (`grep` di `step5-critic`, `step4-explore`, `check-accumulation`, `fsm-positions` sugli script nuovi: nessun risultato); i loro numeri non sono citati, sono rifatti.
+
+### Questioni non risolte (dichiarate prima del resto)
+- **AC-10 verifica indipendente** (Python, da zero, in `verify/`): non fatta, è dello Step 9. Il capitolo 2 è scritto perché il verificatore possa riscrivere il `Trader` da esso.
+- **AC-13 letture simulate:** non fatte; `reviews/reader-brief.md` con le soglie va scritto prima della prima lettura.
+- **«In breve» a 1826 parole:** sotto il budget di 2000 (AC-12), sopra l'obiettivo di scrittura di 1700; margine di 174 parole per le correzioni dei lettori.
+- **Build Jekyll e resa a 390 px:** non provate (Ruby/Jekyll non installati); stesso blocco `<style>` della codifica; NRC-H03 da estendere al nuovo documento dopo il merge (PENDING_HUMAN).
+- **Anteprima ArchiMate (AC-18):** da fare prima della PR; nessun impatto architetturale (nessun elemento implementato cambia; il `Trader` esteso non è implementato e non si modella).
+- **Serializzazione dei `Trader` in Consilium** (B-4) e **CAGR in Consilium** (M-3): non accertate; passate a E3 e R5 nel capitolo 12.
+- **Fonti:** non rilette in questo step; [1] e [2] lette dall'Explorer allo Step 4, le altre solo in abstract, scheda o definizione, [8] non letta (stato scritto nei Riferimenti).
+
+### Prodotto
+- `docs/architecture/genome-decision-rule.md` (nuovo, 721 righe; 9859 parole di testo e tabelle; 21 tabelle di dati uguali a `out/`): front matter come la codifica (`title`, `layout: doc`, `last_verified: 2026-12-20`), stesso `<style>` locale, nessun costrutto Liquid, codice ≤ 80 colonne. Struttura: contesto, avvertenza, percorso, segni; **In breve** (problema; cinque fatti sul `Trader`; regola base R-A in equazioni; tabella delle 12 estensioni con valore di spegnimento e geni; esempio G1 su ENI dal punteggio all'ordine; Q-L1, Q-L2 e nota CAGR come già decisi; Q12-Q16 per intero); 1 simboli; 2 `Trader` (ordine in una barra, azione × stato, F-code-1 … F-code-7, Consilium `experiment/lb77`); 3 omogeneità, famiglie con la colonna «Q2 di R1 alla lettera», pareggi, non finiti, saturazione; 4 posizione e memoria; 5 quota, stop, take profit; 6 avvio; 7 ATR e cancelli; 8 livello base in pseudocodice; 9 livello evoluto (traccia, 12 estensioni con equazioni, intervalli, spegnimento, geni, simmetrie; prova a parole; prova con script e controllo di potenza; R-C non contenuta; costi; limiti); 10 R4-1 … R4-5 e 10.2 di R3; 11 esempi (11.1-11.12); 12 non accertato; 13 elenco delle domande; glossario; riferimenti al codice; riferimenti [1]-[9].
+- `_data/docs.yml`: voce `genome-decision-rule` sotto `architecture`, dopo `genome-encoding` (3 righe).
+- Cartella di lavoro, scritta da zero in questo step:
+  - `dataset/make-fictitious.mjs` → `dataset/F1.json` … `F4.json` (definiti prima degli esempi; controllati con `validateSnapshot` del repository e `t` finito; SHA-256 in `out/datasets.md`).
+  - `ref/lib.mjs`: lettura ENI dal repository, dataset, punteggi con ingressi e decodificatore di R3 (sola lettura; hash di G1 riprodotto, `29ae884b…0a0d`), motore del **livello base** (R-A sul `Trader` vendorizzato) e motore del **livello evoluto** separato (12 estensioni, `ExtTrader` sottoclasse nuova per la vendita parziale, adattatore con stato per posizione in una `WeakMap`, nessun campo scritto sulle `Position` oltre allo stop); traccia completa senza `Position.id`.
+  - `ref/check-containment.mjs` → `out/check-containment.md`; `ref/alt1.mjs` → `out/alt1.md`; `ref/examples.mjs` → `out/examples.md`, `out/examples-params.json`; `ref/check-domain.mjs` → `out/check-domain.md`; `ref/check-symmetry.mjs` → `out/check-symmetry.md`; `ref/facts.mjs` → `out/facts.md`; `ref/fsm-accumulation.mjs` → `out/fsm-accumulation.md`; `ref/fill-tables.mjs` (copia le tabelle di `out/` nel documento); `ref/check-doc.mjs` → `out/check-doc.md`; registro dell'ultima corsa del contenimento in `notes/step7-containment.log`.
+- **Fatti nuovi trovati scrivendo gli script:** (1) la traccia deve contenere anche quota, stop loss e take profit del `Trader`: senza, una quota di spegnimento un ulp sotto la costante non si vede (era il caso di A-2); con, si vede (152 corse su 210). (2) Lo stop mobile con `SL` = 1 è inerte (`(1 - 1) · …` = 0): con stop spenti si misura solo con K1. (3) Lo stop ATR con `μ` = ∞ e ATR nullo darebbe `∞ · 0 = NaN` e `Math.max(stop, NaN)` = `NaN`: il candidato entra solo se finito. (4) Con `f` = 0,99 la vendita parziale è uguale a quella totale finché le posizioni sono al più 100 (`⌈0,99 n⌉` = `n`): un controllo sui dati non distingue valori di spegnimento «quasi giusti»; il documento lo dice (9.4). (5) La vendita parziale vendorizzata lascia lo stato `SELLING`, che rivenderebbe a ogni barra: dopo una vendita parziale il `Trader` esteso torna `IDLE`. (6) R-C e R-C' con `N` = 1 hanno gli stessi conteggi su G1 (nessun ordine pendente con una sola posizione ammessa), ma R-C con `N` = ∞ differisce da R-A in 140 corse su 210.
+
+### Risposte ai rilievi del Critic (Step 5)
+
+| Rilievo | Risoluzione |
+|---|---|
+| A-1 R-C non contiene R-A | **Risolto.** Due varianti con nomi diversi: R-C' (vendita sempre, contiene R-A con `N` = ∞) e l'interruttore «vendita solo con posizioni» (spento = vendita sempre); R-C = R-C' con l'interruttore acceso, dichiarata non contenuta (9.5). Rifatto su tracce complete in `ref/check-containment.mjs`: R-C con `N` = ∞ diversa da R-A in 140 corse su 210 (43915 barre, 35678 decisioni; prima differenza G1/ENI/K1 barra 1); R-C' 0 su 210. Numeri dell'Alt. 1 rifatti per R-C e R-C' (11.11). |
+| A-2 adattatore, tautologia e classificazione | **Risolto.** Classificazione: Q-L1 (adattatore = `Trader` esteso), costi di 9.6 riscritti con chi paga (adattatore in Consilium, campi non promessi, evoluzioni separate, parità E6 sul base, hash diversi). Prova a parole (9.3) e script che **calcola** ogni formula da spenta (nessun ramo «se acceso»). Controllo di potenza: 21 valori sbagliati, uno alla volta; 12 «netti» tutti visti; dei 9 «vicini» 3 visti (quota un ulp sotto, `κ` = 1e-12, `α` = 1e-9, perché cambiano un numero della traccia) e 6 non visti, con il motivo per ciascuno (9.4). |
+| M-1 quota fuori da (0, 1] | **Risolto.** F-code-5 con le righe 124 e 389-392; tabella del primo acquisto con quota 1; 1,5; NaN; 0 (capitolo 5); vincolo `0 < q ≤ 1` finito per ogni quota scritta, anche calcolata (`q_max ≤ 1`, 9.2); `check-domain.mjs` lo verifica e respinge una quota 1,5. |
+| M-2 statistica dello stop al 50 % | **Risolto.** «0 chiusure per stop con G1 e R-A sulle costanti K1» (con 80 per take profit, 109 su segnale); statistica dall'apertura d'ingresso rifatta: minimo 0,3410 (2018-05-10 → 2020-10-29), 863 barre d'ingresso possibili (dalla barra 2) da cui lo stop sarebbe raggiunto; la fase con stop spenti usa `SL` = 1 (Q13 b). |
+| M-3 unità di tempo, uscita a tempo | **Risolto.** Uscita a tempo in barre (9.2), mai con `getHoldingPeriodDays` o `maxDays`; F-code-7 rifatto (3000 «giorni» da venerdì a lunedì, 9995,9 «anni»); passato a R5 nel capitolo 10, come deciso da Luca. |
+| M-4 Q2 di R1 più stretta | **Risolto.** Colonna «Q2 di R1 alla lettera» nella tabella delle famiglie (3.2); R-B, R-E, pausa e «soglia che si stanca» dichiarate memoria fuori dagli indicatori; Q-L2 registrata come decisa; il contatore di barre dell'avvio dichiarato indice del tempo `[ipotesi dell'autore, da confermare]` in Q14. |
+| M-5 equivalenze dell'Alt. 4 | **Risolto.** Tenuto solo `δ` = 0 (R-D) come spegnimento esatto; le altre equivalenze dichiarate non valide e non riprese (3.2). |
+| M-6 conteggi, non insiemi | **Risolto.** Conteggi con la quota dichiarata (K1 e K2) e confronto di insiemi (11.11): R-A 190 acquisti, 100 senza «polvere» né eseguiti da soli, R-C con `N` = 1 103, di cui 99 nel secondo insieme: «esattamente» è falso. Con K2 tutti gli acquisti sono sotto 1552,63 €. |
+| M-7 traccia povera | **Risolto.** Traccia di 9.1: decisione, stato, capitale, quota, stop loss e take profit del `Trader`, posizioni aperte, chiuse con ora, prezzo, motivo e guadagno netto, registro delle operazioni, statistiche, tutto in esadecimale; escluso solo `Position.id` (e i valori dell'orologio, mai presenti con `t` finito). |
+| B-1 non finiti | **Risolto.** `Number.isFinite(s_t)` nella regola; `NaN`, `+∞`, `-∞` con e senza controllo in `out/facts.md` (3.3). |
+| B-2 saturazione | **Risolto.** «Stesse decisioni solo in aritmetica esatta», esempio di `tanh` di 2 e 2,0000000000000004 (3.3). |
+| B-3 R-E e accumulo | **Risolto.** Con i numeri rifatti: R-E con `m` = 3 arriva a 16 posizioni contro 34 (K2), 503 barre con più di una posizione contro 831 (K1) (11.11). |
+| B-4 `TP` = ∞ e JSON | **Mitigato.** Rifatto (take profit `null` che scatta subito); scritto nel capitolo 5 e in Q13 (b); se Consilium serializza i `Trader` lo accerta E3 (capitolo 12). |
+| B-5 dataset e determinismo | **Risolto.** `make-fictitious.mjs` usa `validateSnapshot` del repository e controlla `t` finito. |
+| B-6 stop mobile e validatore | **Risolto.** Limite in 9.7 (`fitnessValidator.js` 54); mostrato su F3 (11.4): chiusura a 9,8800 sopra il massimo 9,40 già con lo stop fisso. |
+| B-7 parità E6 | **Risolto.** Criterio nel capitolo 4 e negli effetti di Q16. |
+| B-8 statistiche | **Risolto.** Nota per R5 in 9.7 e nel capitolo 10. |
+| B-9 ordine di calcolo | **Risolto.** In 9.2: l'ordine dei calcoli fa parte della versione del decodificatore, con l'esempio `(b + 1) + δ n`. |
+| B-10 intestazione del caso D | **Risolto per il documento.** Il documento non cita `out/check-accumulation.txt` (script dell'Architect, lasciato com'è come evidenza dello Step 3); gli esempi sono rifatti in `ref/examples.mjs` (E1, E4). |
+| Raccomandazione operativa per lo Step 7 | **Seguita.** C1-C2, C3, C4 e il controllo di potenza rifatti da zero; F-code-1 … F-code-7 nel capitolo 2; capitoli 3, 5, 9, 10, 12 come chiesto; Q-L1 e Q-L2 registrate come decise. |
+
+Rilievi del Destroyer: Step 6 omesso per track (Step 1); i casi limite del Critic sono coperti nei capitoli 2, 3.3, 5, 9 (pareggio, non finiti, oscillazioni in 11.5, ordine pendente in 11.3, acquisto fallito, ordini «polvere»).
+
+### Self-Test Log (obbligatorio)
+
+| Componente | Metodo (da `/home/luca/Workspace/swarmtrader-r4-work/`, salvo dove detto) | Uscita osservata | Esito |
+|---|---|---|---|
+| dataset inventati | `node dataset/make-fictitious.mjs` | F1 14, F2 12, F3 10, F4 12 barre; «Controlli di validateSnapshot e t finito: PASS» | PASS |
+| contenimento e potenza | `node ref/check-containment.mjs` (2 min 30 s) | tutte spente: 0 su 210 corse, 0 barre diverse su 107520; 12 valori «netti» su 12 visti; R-C con `N` = ∞ 140/210, R-C' 0/210; «Esito: PASS» | PASS |
+| Alt. 1 rifatta | `node ref/alt1.mjs` | K1: R-A 364 `buy` decisi, 190 eseguiti, 8 da soli, 3 posizioni, 84 sotto 1552,63 €; R-C e R-C' `N` = 1: 103, 0, 1; K2: R-A 34 posizioni, R-E 16; insiemi 190/100/103/103/99 | PASS |
+| esempi | `node ref/examples.mjs` | E1-E9 scritti in `out/examples.md`; E4: acquisto da solo alla barra 9 (961 azioni) e take profit nello stesso giorno; E5: `s` = 1,5757, 746 azioni a 13,310 | PASS |
+| dominio | `node ref/check-domain.mjs` | 43 casi, 0 fuori dominio, 0 disaccordi con il validatore di R3; 3 casi volutamente sbagliati respinti; «Esito: PASS» | PASS |
+| simmetrie | `node ref/check-symmetry.mjs` | S1 0 diverse (R-A, R-D in semi-ampiezze, R-C'), 44602 con `δ` assoluto; S4 0, 7474 con W3 su tutti i `τ`; S5 tre classi; S6 0, 2555 per chi compra; «Esito: PASS» | PASS |
+| fatti | `node ref/facts.mjs` | quota 1,5: 1481 azioni, capitale 10000, `BUYING`; NaN: capitale NaN; TP dopo JSON `null`, scatta; G1 K1: 0 stop, 80 take profit, 109 segnale; 0,3410, 863; 3000 giorni, 9995,9 anni; true range minimo 0,0340; hash G1 `29ae884b…0a0d` | PASS |
+| genoma FSM | `node ref/fsm-accumulation.mjs` | 2516 barre, 38 posizioni, al massimo 3 insieme, 1326 barre con più di una | PASS |
+| documento | `node ref/check-doc.mjs` | 10 PASS: GFM su id noto, 20 collegamenti interni (8 distinti) risolti, «In breve» 1826 parole, nessun Liquid, codice ≤ 80 colonne, 21 tabelle = `out/`, 156 numeri della prosa degli esempi trovati in `out/`, intervalli e check-domain, Q12-Q16 una volta e collegate, Q-L1 e Q-L2 con data, 9 riferimenti citati e definiti | PASS |
+| Liquid (repository) | `grep -nE '\{\{|\{%' docs/architecture/genome-decision-rule.md` | 0 righe | PASS |
+| voce di menu | `python3 -c "import yaml…"` su `_data/docs.yml` | architecture = …, genome-encoding, genome-decision-rule | PASS |
+| Consilium `experiment/lb77` | `git show experiment/lb77:public/src/{trader,portfolio,stats,stockStream}.js` contro i vendorizzati (in `/home/luca/Workspace/consilium`, sola lettura) | `2ec7237`; trader, portfolio, stats identici; stockStream diverso solo nel caricamento CSV e in una funzione di date; `trader_v2.js` 674 righe, `maxDays = 30` alla riga 376; `portfolio_v2.js` 288-300 | PASS |
+| nessun effetto su codice e modello | `npm test`; `npm run archimate:check` (nel repository) | «# tests 40 / # pass 40 / # fail 0»; «modello "eni-replay" valido (33 elementi, 55 relazioni)» | PASS |
+| file toccati | `git status --short` | ` M _data/docs.yml`, `?? docs/architecture/genome-decision-rule.md`, più questo file | PASS |
+| indipendenza dagli script precedenti | `grep -l "step5-critic\|step4-explore\|check-accumulation\|fsm-positions"` sugli script nuovi | nessun file (exit 1) | PASS |
+| build Jekyll e resa a 390 px | — | SKIPPED: Ruby/Jekyll non installati; rischio: tabelle larghe del capitolo 9 e blocco `<style>`; mitigazione: stesso stile della codifica pubblicata, NRC-H03 dopo il merge | SKIPPED |
+| verifica indipendente, letture simulate | — | SKIPPED: Step 9 (AC-10) e Step 8-9 (AC-13); `verify/` e `reviews/` vuote | SKIPPED |
+
+### Domande aperte per Luca (dal documento, «In breve» e capitolo 13)
+- **Q12 quota investita:** costante nella versione del decodificatore (proposta, 0,99617 come il genoma FSM) o gene in (0, 1].
+- **Q13 stop loss e take profit:** costanti, spenti con `SL` = 1 e `TP` = ∞ (proposta, per la prima evoluzione), o geni.
+- **Q14 avvio:** W1 dalla barra 1, W2 da una barra `L` uguale per tutti fissata da R6 (proposta), W3 dal più lungo avvio degli ingressi con peso non nullo.
+- **Q15 ATR e cancelli:** fuori da entrambi i livelli, solo nel livello evoluto come stop (proposta), o anche nel livello base come divisore (16 geni); cancelli a R7.
+- **Q16 prime estensioni del livello evoluto:** accumulo e ordine pendente (proposta: limite di posizioni, annullamento, ordine minimo), uscite, o quota legata al segnale.
+- Conferma della regola base R-A (segue da Q-L2) con la scelta finale (AC-16).
+
+**Prossimo step:** Step 8 — OPTIMIZER

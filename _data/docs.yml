@@ -17,6 +17,9 @@ architecture:
   - id: genome-encoding
     title: Codifica del genoma a punteggio lineare
     path: /docs/architecture/genome-encoding/
+  - id: genome-decision-rule
+    title: Regola di decisione del genoma a punteggio lineare
+    path: /docs/architecture/genome-decision-rule/
 decisions:
   - id: ADR-001-static-snapshot
     title: ADR-001 Static Snapshot
