@@ -1,7 +1,7 @@
 ---
 discovered: 2026-09-30
 cycle: 005
-updated: 2026-10-11 (cycle 010 — local style for wide tables and long URLs)
+updated: 2026-12-17 (cycle 012 — GFM anchor rule); 2026-10-11 (cycle 010 — local style for wide tables and long URLs)
 applicability: "Projects publishing the three-domain docs tree to GitHub Pages (Jekyll nativo) for a stakeholder audience"
 ---
 
@@ -44,6 +44,10 @@ Why local and not in the shared CSS: the same stylesheet serves the use-case pag
 Not verified on the real Jekyll build: whether kramdown keeps the raw `<style>` block (if it strips it, the page stays readable on a wide screen only). Check on the published page (`PENDING_HUMAN`). How the approximation was done: [[approximate-jekyll-render-without-ruby]].
 
 Before publishing a prose-heavy page, search it for the Liquid openers (double curly brace, curly-percent) and keep formulas in code blocks with single braces.
+
+## Heading anchors: GFM rule (cycle 012)
+
+The site's kramdown runs with **GFM input**, so heading ids follow the GFM rule: lowercase, every character other than letters, digits, spaces and ASCII hyphens dropped (dots, colons, quotes, apostrophes, `—`), spaces turned into `-`, **leading digits kept**. Example on the published catalog: `### 1.1 La barra e i suoi cinque numeri` → `id="11-la-barra-e-i-suoi-cinque-numeri"`; `## 11. Scelte di Luca e Simone` → `#11-scelte-di-luca-e-simone` (encoding document). kramdown's default rule (leading digits dropped) gives wrong links: a link check written with it passed while two links of `docs/architecture/genome-encoding.md` were broken on the site ([[2026-11-15-anchor-check-wrong-slug-rule]]). Write in-page links `](#…)` with the GFM rule and confirm at least one id on the published page; the approximate render ([[approximate-jekyll-render-without-ruby]]) does not reproduce kramdown's ids.
 
 ## Known limitations
 

@@ -4,6 +4,7 @@ cycle: 011
 title: Constraints for the input indicators of the linear-score genome (R2, issue #6)
 status: active
 superseded_by: null
+updated: 2026-12-17 (cycle 012 — R3 recount: 15 genes)
 ---
 
 ## Context
@@ -25,6 +26,7 @@ The close keeps formulas checkable against TA-Lib and avoids persistence built b
 ## Consequences
 - R3 receives the admitted inputs, their genes (continuous `c` preferred to integer windows, which change state size and warm-up) and the gene count; R4 receives normalised, dimensionless inputs; R6 receives the sell-price risk, the warm-up per input and the warning that ENI correlations are unstable between stretches.
 - E2 implements the admitted indicators on the close through the strategy contract ([[2026-10-11-strategy-contract]]), with the skip rule for zero denominators ([[eni-flat-bar-and-non-finite-indicators]]).
+- R3 (cycle 012) recounted the genome: the 16 numbers (7 weights, 2 thresholds, 7 `c`) become **15 genes** once the common scale of weights and thresholds is removed (centre `b`, thresholds `b ± 1`); memories encoded as `τ` = log of mean age; see [[2026-12-17-genome-encoding-lin7]].
 - Document: `docs/architecture/genome-indicators-catalog.md`.
 
 ## Confidence
