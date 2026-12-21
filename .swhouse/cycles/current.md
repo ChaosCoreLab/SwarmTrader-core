@@ -748,3 +748,133 @@ Rilievi del Destroyer: Step 6 omesso per track (Step 1); i casi limite del Criti
 - **La frase «R-A … unica compatibile con Q2 di R1 alla lettera e con Q5 di R3»** (capitolo 13): vera sulla tabella di 3.2 (R-F è compatibile con Q2 ma non con Q5), lasciata.
 
 **Prossimo step:** Step 9 — SCIENTIST
+
+## Step 9 — SCIENTIST: Verify
+
+**Agent:** claude-opus-5-5 (subagent)
+**Esito in apertura: nessun difetto Critico né Alto; tutte le 21 tabelle di dati e i numeri della prosa sono riprodotti.** Ricalcolo da zero in Python (`python3 -I`, solo libreria standard) di `Trader`, `Broker`, `Portfolio` e `Stats` vendorizzati (riscritti leggendo il codice JS, non eseguendolo), dei 7 ingressi di R3 con l'avvio e la regola di salto del catalogo, del punteggio sommato da sinistra, di R-A, R-C', R-C e delle 12 estensioni del livello evoluto con i loro valori di spegnimento. **860 celle di tabella confrontate, 0 differenze**; contenimento con tutte le estensioni spente **0 corse diverse su 210** (traccia completa nei bit); controllo di potenza con lo stesso esito «visto / non visto» del documento in 21 righe su 21; simmetrie S1, S4, S5, S6 con gli stessi esiti (S4 con W3 su tutti i `τ` 7474 barre e S6 2555 barre, **uguali** al documento). Trovati **1 difetto Medio** (la quota K1 scritta arrotondata, D2) e **10 Bassi**.
+**Confidence:** High sui valori deterministici (tabelle, esempi, fatti del codice, citazioni, ancore); Medium sui conteggi aggregati di 9.4, 9.5 e 11.12 che dipendono dai 20 genomi casuali del Builder (generatore non scritto nel testo): riprodotti solo nell'esito e nell'ordine di grandezza con genomi miei (D4).
+
+**Assumptions**
+- Documento verificato: `docs/architecture/genome-decision-rule.md` al commit `d4c8dfe` (748 righe), **non modificato**. Unica modifica al repository: questo blocco in coda.
+- **Indipendenza.** Non ho letto né eseguito `ref/`, `out/` né `notes/` di `/home/luca/Workspace/swarmtrader-r4-work/` prima di aver finito tutti i calcoli; non ho letto `dataset/make-fictitious.mjs`: i dataset F1-F4 sono usati come dati grezzi (JSON), con SHA-256 ricalcolato. Fonti dei calcoli: il documento, la codifica di R3 (1.3, 1.4, 2.1, capitolo 9: ingressi, `c = f(τ)`, G1), il catalogo (3.2 avvio, 3.3 regola di salto, schede N1, N9/N10, N14, N16, N17, RSI), la **lettura** di `src/vendor/consilium/trader.js`, `portfolio.js`, `stockStream.js`, `stats.js`, `src/engine/strategy.js`, `dataTrainer.js`, `genome.js`; lo snapshot ENI letto solo da `src/data/eni-ohlcv.json`. Nessun codice importato dal verificatore di R3 (`swarmtrader-r3-work/verify/`): riscritto anche quello.
+- **Controllo delle importazioni** (`patterns/clean-room-recomputation-other-language`): `grep -nE "ref/|/ref|\bout/|import .*ref" verify/*` → una sola riga, la docstring di `lib.py` che dichiara di non usarli; `grep -n "verify" ref/*.mjs` → nessuna riga (exit 1). Il risultato è quindi un **ricalcolo indipendente**, non un controllo incrociato. Unica eccezione dichiarata: il fatto di 2.5 sul genoma FSM è un **controllo incrociato** (`verify/fsm_crosscheck.mjs`, driver mio in Node che esegue il motore del repository, non `ref/`), perché il genoma FSM non è stato riscritto in Python.
+- **Convenzioni ricavate** dove il documento rimanda ad altri testi: barra 0 = «barra 1» del catalogo (init: EMA al primo valore, `EMA0` a zero, `x1 = x2 = x3 = x6 = x7 = 0`, `x4 = C/H - 1`, `x5 = clv`); con `B` = 0 l'RSI tiene il valore precedente; EMA nella forma `e·(1-c) + x·c`; capitale iniziale 10000 € (`src/engine/fixedGenomeGA.js` 5: **non scritto nel documento**, D3); K1 con `q` = 99,61710547935216/100 di `genome.js` 18 (D2). Con queste convenzioni tutto coincide al bit dove il documento dà le cifre.
+- Script in `/home/luca/Workspace/swarmtrader-r4-work/verify/`: `lib.py` (dati, ingressi, `Trader` riscritto, motore base, traccia), `ext.py` (livello evoluto da 9.2, ogni formula calcolata anche da spenta), `doctables.py` (estrae le tabelle dopo ogni `<!-- out: … -->`), `examples.py`, `containment.py`, `symmetry.py`, `facts.py`, `doccheck.py`, `fsm_crosscheck.mjs`.
+
+### 1. Ricalcolo delle tabelle e degli esempi
+
+| Oggetto | Confronto | Differenze |
+|---|---|---|
+| `datasets.md 1` (11.1): barre, date, SHA-256 di F1-F4 | 20 celle | 0 |
+| E1-K2, E1-K1 (11.2): accumulo e vendita totale su F1 | 208 celle | 0 |
+| E4 (11.3): ordine pendente e take profit su F4 | 99 celle (uguali sia con `q` = 0,9961710547935216 sia con 0,99617) | 0 |
+| E4 con annullamento acceso: stato `IDLE` alla barra 4, nessun acquisto alla barra 9 | 2 fatti | 0 |
+| E3 (11.4): stop fisso, stop mobile spento e acceso su F3; chiusura a 9,8800 sopra il massimo 9,40 | 72 celle + 2 | 0 |
+| E2 (11.5): R-A contro R-C' con `N` = 1 su F2 | 77 celle | 0 |
+| E5 (11.6): ingressi, contributi e `s` = 1,5757 di G1 il 2016-10-05 | 32 celle | 0 |
+| E6 (11.7), esempio di «In breve» (746 azioni a 13,310, 41,95 €, stop 6,6550, take profit 14,0820; 2016-10-10 `s` = 1,69, seconda posizione di 2 azioni, 12,05 €) | 49 celle + 8 | 0 |
+| E7 (11.8): barra piatta 1738; 0 valori non finiti nei 7 ingressi di G1 su tutta la serie | 40 celle + 1 | 0 |
+| E8 (11.9): avvio W1, W2 (`L` = 10), W3 (29 e 14) | 36 celle | 0 |
+| E9 (11.10): conteggi su 2516 barre, K1 e K2 | 28 celle | 0 |
+| `alt1.md` 1-3 (11.11): R-A, R-C, R-C', R-E, pausa; insiemi 190/100/103/103/99 | 80 celle | 0 |
+| `facts.md 1` (5): primo acquisto su F1 con quota 1; 1,5; NaN; 0 | 20 celle | 0 |
+| `check-symmetry.md 2` (11.12, S5) | 20 celle | 0 |
+| **Totale tabelle** | **860 celle** | **0** |
+
+Numeri della prosa ricalcolati (tutti uguali): 84 acquisti «polvere» su 190 e soglia 2,95/0,0019 = 1552,6316; 34 e 3 posizioni (Q12); 0 chiusure per stop, 80 per take profit, 109 su segnale (5, Q13 a); minimo `low/open` d'ingresso 0,3410 (2018-05-10 a 16,79, minimo 5,726 il 2020-10-29) e 863 barre d'ingresso dalla 2; avvio 5, 14, 29, 152 barre; 3000 «giorni» venerdì-lunedì e 9995,9 «anni»; true range minimo 0,0340, una sola barra con H = L; `+∞` → `buy`, `-∞` → `sell`, `NaN` → `hold` senza controllo; `tanh(2) == tanh(2,0000000000000004)` vero in Python e in Node; `SL` = 1 dà stop 0, `TP` = ∞ dà prezzo infinito; in JS `JSON.stringify(Infinity)` = `null` e `max >= null` vero (riga `node -e` mia, solo semantica del linguaggio); 30 giorni in millisecondi = 43,2 minuti. Genoma FSM (2.5, controllo incrociato): 2516 barre, 38 posizioni, al massimo 3, 1326 barre con più di una (istogramma 1023/167/652/674, uguale allo Step 3).
+
+### 2. Contenimento e controllo di potenza (AC-03 b)
+
+Mio livello evoluto (`ext.py`), separato dal motore base, con traccia di 9.1 (decisione, stato, capitale, quota, `SL`, `TP` in esadecimale, posizioni aperte, chiuse con ora, prezzo, motivo e guadagno netto, operazioni nuove, statistiche; esclusi solo gli `id`). Corse: G1 e **20 genomi casuali miei** (generatore di Python, seme 13013, intervalli di R3 e V6) × ENI, F1-F4 × K1, K2 = 210.
+
+| Configurazione | Mio | Documento | Esito |
+|---|---|---|---|
+| tutte spente | 0 su 210, 0 barre | 0 su 210, 0 barre | uguale |
+| 12 valori «netti» | tutti visti (da 21 a 210 corse) | tutti visti | uguale |
+| 9 valori «vicini» | visti `κ` = 1e-12, `q0` meno 1 ulp, `α` = 1e-9; non visti `N` = 1000, `δ` = 1e-9, `C_min` = 1e-9, `T` = 3000, `μ` = 1e6, `f` = 0,99 | stessi | uguale |
+| R-C con `N` = ∞ contro R-A | 138 su 210, prima differenza G1/ENI/K1 barra 1 | 140 su 210, G1/ENI/K1 barra 1 | stesso esito (conteggi dipendono dai genomi, D4) |
+
+Conteggi per riga dello stesso ordine del documento (per esempio `N` = 3: 74 contro 72 corse; `T` = 30: 21 contro 20; `f` = 0,5: 72 contro 68). Le righe di quota sono 210/210 da me e 152/210 nel documento perché io scrivo `q_t` nel `Trader` a ogni barra decisa, il documento (si vede ora in `ref/`) solo nelle barre con `buy`: 9.2 non lo dice (D5). La prova a parole di 9.3 l'ho rifatta termine per termine: regge (`0 · n` = 0 con `n` finito, `(b + 1) + 0` = `b + 1`, `q0 + (±0)` = `q0`, `(1 - SL)(o + 0)` = `o (1 - SL)` per commutatività del prodotto IEEE, `-∞` e `NaN` esclusi dal controllo di finitezza), salvo l'affermazione su `⌈0,99 n⌉` (D1).
+
+### 3. Simmetrie (11.12)
+
+| Controllo | Mio | Documento |
+|---|---|---|
+| S1 R-A, R-D con `δ` in semi-ampiezze, R-C' `N` = 1, `k` = 2, 4, 0,5 | 0 barre diverse su 90 casi | 0 |
+| S1 R-D con `δ` assoluto | 29723 (deve fallire) | 44602: stessi esiti, numero dipendente dai genomi non scritti (D4) |
+| S4 base, R-C' + annullamento + `α` = 0,5, W3 sui pesi non nulli | 0 su 15; punteggi uguali nei bit | 0 |
+| S4 W3 su tutti i `τ` | **7474** | **7474** |
+| S5 (tabella) | uguale cella per cella | — |
+| S6 `b` = 1,5 / `b` = -1,5 | 0 / **2555** (con due insiemi di costanti diversi) | 0 / **2555** |
+
+Dimostrazione: S1 per `k` potenza di 2 vale esattamente (scala binaria commuta con l'arrotondamento), come nel ciclo 012; `δ` scalato insieme ai pesi conserva l'esattezza.
+
+### 4. Fatti sul codice (F-code-1 … F-code-7, capitolo 2, riferimenti)
+
+Rilette tutte le righe citate: `trader.js` 12-17, 19-308, 21-23, 31-35, 88-93, 97, 124, 143-195, 153, 165, 215, 326-328, 335, 372-401, 386-387, 389-392, 396, 399-405, 412-415, 430-448, 433-437, 439-441, 470, 467-481, 535-537, 535-548; `portfolio.js` 7, 18-19, 22, 62-72, 78-80, 117-119, 125-164, 195-199, 207-242, 223-226, 275-300, 280-283, 291, 298, 313-315; `stockStream.js` 18-34; `strategy.js` 4, 36-64, 40-44, 46-55, 62-64; `dataTrainer.js` 15-44, 34, 66; `fitnessValidator.js` 41-58, 54; `genome.js` 18-24, 44-47. **Tutte coincidono.** Consilium `experiment/lb77` (`2ec7237`, sola lettura, `git show`): `trader.js`, `portfolio.js`, `stats.js` identici byte per byte; `stockStream.js` diverso solo per il caricamento CSV e una funzione di date; `trader_v2.js` 674 righe, `maxDays = 30` alla riga 376, una sola posizione (apre solo da `IDLE`); `portfolio_v2.js` 288-300 con la divisione per i secondi di un giorno. Un'imprecisione in F-code-5 (D7).
+
+### 5. Coerenza interna, domande, scelte già fatte
+
+- **Nomi e conteggi:** R-A, R-C, R-C', R-D, R-E, pausa, W1-W4, K1, K2, G1, G1z, F1-F4 usati in modo coerente; 12 estensioni (8 in «In breve» + 4 nominate = 12 in 9.2); 15 geni del livello base ovunque; geni per estensione coerenti tra 3.2, 9.2, Q15 e Q16 (R-D 16 = 15 + 1; stop ATR 2; quota da 1 a 3; uscite da 1 a 3).
+- **S1-S6:** enunciati coerenti con il capitolo 6 della codifica; S5 a tre classi (8, 11.12) e cambio di classe con R-C' detti; una formulazione da stringere (D9).
+- **Q1-Q11 di R3:** riportate correttamente dove citate: Q1 (`b` in [-2, 2]), Q2 (costanti provvisorie, fase con stop spenti), Q5 (a) (centro `b`, `b ± 1`, R-F la contraddice), Q7 (`ρ` in [ln 2; ln 10], `τ1 + ρ ≤ ln 50`), Q8 (memorie in [ln 0,5; ln 50], 152 barre), Q9-Q10 (geni continui: interi senza operatori, 9.6), lettura L2; nessuna è riaperta. Q2 di R1 citata con le tre parti della decisione («no portfolio state supplied by the engine, no free recurrent state»).
+- **Q-L1 e Q-L2 dell'operatore** (risposte del 2026-12-20 sopra): riportate con la data e nel merito esatto in «In breve», 3.2, 4, 9.6 e 13; la nota CAGR è in F-code-7 e nel capitolo 10, «senza issue nuova», come deciso.
+- **Q12-Q16:** ciascuna scritta per intero una volta (titoli `####` in «In breve»), collegata dal capitolo d'origine (5, 5, 6, 7, 9.2) e dall'elenco del capitolo 13; ogni opzione dice i geni che aggiunge; proposta e «Per scegliere» presenti. Un'imprecisione nell'effetto di Q16 (D10).
+- **Fonti:** [1]-[9] citate e definite; stato dichiarato coerente con il capitolo 12; gli URL rispondono (5 × 200, 1 × 302 su RePEc) e i due DOI risolvono (302). Nessuna affermazione di rendimento.
+
+### 6. Resa, ancore, prove automatiche, NRC
+
+- **Ancore** con la regola GFM (minuscole, punteggiatura e apostrofi tolti, spazi → `-`, **cifre iniziali conservate**): 23 collegamenti interni (9 distinti), **0 non risolti**. Regola confermata sulla pagina pubblicata della codifica (HTTP 200): esistono `id="6-le-simmetrie"`, `id="8-dipendenze-da-r4"` (i due collegamenti del documento verso la codifica) e `id="101-letture-dellautore-confermate"`; le altre tre pagine collegate rispondono 200.
+- **Liquid:** 0 occorrenze di `{{` o `{%`; 6 recinti di codice, nessuna riga oltre 80 colonne. «In breve»: 1775 parole con il mio conteggio (1771 per il Builder; budget 2000).
+- `npm test` → «# tests 40 / # pass 40 / # fail 0»; `npm run archimate:check` → «modello "eni-replay" valido (33 elementi, 55 relazioni)». File toccati dal ciclo da `bf26231`: solo `.swhouse/cycles/current.md`, `_data/docs.yml`, `docs/architecture/genome-decision-rule.md`: **nessun modulo NRC toccato**, NRC Type-A non applicabile (prove eseguite comunque).
+- **Target** `github-pages`: `Reachable by automation: NO` (build dal merge su `main`); `Status: PENDING_HUMAN` (NRC-H03 da estendere al nuovo documento: dopo il merge, `curl` della pagina → 200, 0 `{{`/`{%`, lettura a 1280 e 390 px). Gli altri target `SKIPPED_JUSTIFIED` (nessun codice né dato cambiato).
+
+### 7. Confronto con `out/` (fatto dopo aver finito)
+
+Letti solo ora `out/check-containment.md`, `out/check-symmetry.md` e `ref/lib.mjs` (righe sulla quota): le tabelle del documento sono uguali a `out/`; la differenza 152 contro 210 corse nelle righe di quota viene dalla scrittura di `q_t` solo con `buy` (`ref/lib.mjs` 236), da dichiarare (D5); le altre differenze di conteggio vengono dai genomi casuali (D4). Nessuna differenza nei valori deterministici.
+
+### Difetti trovati
+
+| # | Gravità | Posizione | Difetto ed evidenza | Correzione richiesta |
+|---|---|---|---|---|
+| D1 | Basso | 9.4, paragrafo dopo la tabella di potenza (riga 375); anche la nota (4) dello Step 7 | «`⌈0,99 n⌉` = `n` finché `n` ≤ 100» è falso a `n` = 100: `0,99 · 100` = 99 (anche in binary64, `0.99*100 == 99.0`) e `⌈99⌉` = 99 ≠ 100; mio controllo: primi `n` con `⌈0,99 n⌉ ≠ n` = 100, 101, 102 | «finché `n` < 100 (al più 99 posizioni)» |
+| D2 | **Medio** | 1.2 (K1, riga 161); «In breve» esempio (riga 73), Q12 (righe 91, 96), 11.3 (riga 479), tabella 13 | K1 è scritto `q` = 0,99617, ma gli script (e il genoma FSM, `genome.js` 18 diviso 100) usano 0,9961710547935216; il documento chiede altrove uguaglianze «nei bit» con la costante (9.2, 9.3, 9.4 «`q0` = `q` meno 1 ulp»). Misurato: su G1 e 20 genomi miei × 5 serie, K1 con 0,99617 al posto del valore esatto cambia le posizioni in **4 corse su 105 (605 barre)**; un E2 che implementasse la proposta Q12 (a) «0,99617» non userebbe la quota del genoma FSM, contro quanto la proposta promette («usa la stessa quota») | In 1.2 e in Q12 (a): «`q` = 0,9961710547935216 (`buy_percent` 99,61710547935216 di `src/engine/genome.js` 18, diviso 100; 0,99617 nel testo è il suo arrotondamento)»; negli altri punti basta «0,99617 (arrotondato, 1.2)» |
+| D3 | Basso | 1.2 o 11.1 | Il capitale iniziale (10000 €) non è scritto: tutte le tabelle 11.2-11.7, 5 e 11.10 ne dipendono; l'ho preso da `src/engine/fixedGenomeGA.js` 5 | Una riga in 1.2: «capitale iniziale 10000 € (`fixedGenomeGA.js` 5)» |
+| D4 | Basso | 9.4 (riga 341), 9.5, 11.12 (S1 «Casi 90», S6 «costanti cambiate») | Costruzioni non scritte: i 20 genomi casuali (seme 7013 senza generatore né modo di estrazione), quali genomi formano i 90 casi di S1, quali costanti cambia S6. Con costruzioni mie gli esiti coincidono (0/210, visto/non visto 21/21, S4 7474 e S6 2555 uguali), i conteggi solo nell'ordine (per esempio R-C 138 contro 140 corse, S1 assoluto 29723 contro 44602) | Una frase per costruzione (generatore mulberry32 e inizializzazione di R3, genomi di S1, costanti di S6), oppure «circa» sui conteggi |
+| D5 | Basso | 9.2, ordine dei passi (riga 316) e «Quota legata al segnale» (riga 327) | «quota scritta prima di `buy()`» non dice se la quota si scrive anche nelle barre senza `buy`; la traccia contiene la quota, quindi il controllo di potenza dipende da questa scelta (mie righe di quota 210/210 scrivendo a ogni barra, documento 152/210; `ref/lib.mjs` 236 scrive solo con `buy`) | «scritta nel `Trader` solo nelle barre con decisione `buy`» |
+| D6 | Basso | 9.2, «Uscita a tempo» (riga 326) | Non è detta la precedenza tra l'uscita a tempo (`sell`) e un `buy` della stessa barra; due implementazioni ragionevoli danno tracce diverse (le mie 21 corse contro 20) | Scrivere la precedenza (per esempio «`buy` prevale» o «l'uscita prevale») e che fa parte della versione del decodificatore |
+| D7 | Basso | F-code-5 (riga 213) | «con quota non finita quantità e capitale diventano `NaN`» vale solo per `NaN`: misurato con il mio `Trader`, `q` = +∞ dà una posizione di quantità infinita, capitale invariato (10000) e stato `BUYING`; `q` = -∞ nessun acquisto, `BUYING` (`errors/2026-10-18-identity-claims-imprecise`) | «con `q` = `NaN` quantità e capitale diventano `NaN`; con `q` = +∞ la quantità è infinita e il capitale non cambia» (il vincolo «finito» di 5 resta giusto) |
+| D8 | Basso | 9.2, intervalli di R-C' (riga 320), uscita a tempo (326), stop ATR (329) | Il valore che spegne è fuori dall'intervallo dichiarato: `N` = ∞ e `T` = ∞ non sono «intero ≥ 1», e AC-09 chiede che i parametri stiano negli intervalli scelti | «`N` intero ≥ 1 oppure ∞», idem `T`; `μ` in (0, ∞] |
+| D9 | Basso | 9.2, R-C' «S5: `b` < -1 tiene `N` posizioni» (riga 320) | Con pesi nulli e `b` < -1 il numero di posizioni è limitato anche dal capitale: con K1 R-A arriva al massimo a 5 (11.12), quindi con `N` > 5 non si tengono `N` posizioni | «tiene al più `N` posizioni (meno se il capitale libero finisce)» |
+| D10 | Basso | Q16, «Effetto» (riga 139) | «Con (a) e (b) le decisioni leggono il portafoglio»: nel gruppo (b) solo l'uscita a tempo legge il portafoglio nella decisione; stop mobile e vendita parziale cambiano le esecuzioni, non gli ingressi della decisione | «Con (a), e in (b) con l'uscita a tempo, le decisioni leggono il portafoglio; stop mobile e vendita parziale cambiano le esecuzioni» |
+| D11 | Basso | 5, tabella `facts.md 1` (righe 273-278); 11.12, `check-symmetry.md 1` (riga 649) | Decimali con il punto («1.5», «2.19», «10000.00») contro la convenzione dei «Segni usati» e delle altre tabelle; «unita'» con l'apostrofo al posto dell'accento | Rigenerare le due uscite in `out/` con virgola e «unità» e ricopiarle (le tabelle sono legate a `out/` dal controllo 5 di `check-doc.mjs`) |
+
+**Conteggio:** Critici 0, Alti 0, Medi 1 (D2), Bassi 10 (D1, D3-D11).
+
+### Claims not verified
+
+| Affermazione | Motivo | Piano |
+|---|---|---|
+| Conteggi esatti di 9.4, 9.5, 11.12 (S1 con `δ` assoluto) | dipendono dai genomi casuali del Builder (D4) | rifarli con il generatore scritto nel testo, se D4 lo aggiunge |
+| Genoma FSM (2.5) | non riscritto in Python: solo controllo incrociato con il motore del repository e un driver mio | nessuno necessario; E4 lo rigioca comunque |
+| Stato di lettura delle fonti (letto / abstract / scheda) | verificata la raggiungibilità, non il testo dei PDF | come nel documento (capitolo 12) |
+| Resa Jekyll a 1280 e 390 px | Ruby/Jekyll assenti | PENDING_HUMAN (NRC-H03 dopo il merge) |
+| Letture simulate (AC-13) | compito di altri lettori, non viste | Coordinator |
+
+### Verdetto
+**Solution is:** verified (contenuti) / partially verified (pubblicazione). Tabelle, esempi, fatti del codice, contenimento e simmetrie ricalcolati in modo indipendente in un altro linguaggio, 0 differenze nei valori deterministici; ancore, Liquid e righe di codice corretti.
+**Recommended action:** proceed with conditions — il Builder corregge D2 (obbligatorio: tocca la costante che E2 implementerà con la proposta Q12 a) e, nello stesso giro, D1, D3-D11 (Bassi, testo e due uscite di `out/`), poi rilancia `ref/check-doc.mjs`; nessuna proposta, opzione o numero già pubblicato cambia, salvo «n ≤ 100» → «n < 100». Il ricalcolo in `verify/` resta valido (le correzioni non cambiano valori). Arbiter: DEFERRED finché mancano la scelta di Luca (AC-16), le letture simulate (AC-13) e la voce `github-pages` (NRC-H03).
+
+**Comandi per riprodurre** (da `/home/luca/Workspace/swarmtrader-r4-work/verify/`):
+```
+python3 -I examples.py      # 860 celle di tabella contro il documento
+python3 -I containment.py   # contenimento e potenza, circa 6 minuti
+python3 -I symmetry.py      # S1, S4, S5, S6
+python3 -I facts.py         # fatti della prosa (0,3410, 863, 3000, ...)
+python3 -I doccheck.py      # ancore GFM, Liquid, 80 colonne, parole
+node fsm_crosscheck.mjs     # 2.5, controllo incrociato (motore del repo)
+grep -nE "ref/|/ref|\bout/" *.py *.mjs ; grep -n verify ../ref/*.mjs
+```
+
+**Prossimo step:** correzioni del Builder (D2 obbligatoria, D1, D3-D11), poi Step 10 — LIBRARIAN
