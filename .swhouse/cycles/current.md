@@ -878,3 +878,90 @@ grep -nE "ref/|/ref|\bout/" *.py *.mjs ; grep -n verify ../ref/*.mjs
 ```
 
 **Prossimo step:** correzioni del Builder (D2 obbligatoria, D1, D3-D11), poi Step 10 — LIBRARIAN
+
+## Correzioni dopo lo Step 9 e la prima lettura simulata
+
+**Agent:** claude-opus-5-5 (subagent, BUILDER)
+**Data:** 2026-12-21
+**Oggetto:** `docs/architecture/genome-decision-rule.md` (copia prima delle correzioni: `/home/luca/Workspace/swarmtrader-r4-work/notes/step9fix-genome-decision-rule.before.md`); cartella di lavoro `/home/luca/Workspace/swarmtrader-r4-work/`. Nessuna decisione cambiata (Q1-Q11 di R3, Q-L1, Q-L2, nota CAGR); nessuna proposta né opzione di Q12-Q16 cambiata nel merito, solo resa precisa.
+
+### Esito della prima lettura simulata (`reviews/lettore-indipendente-1.md`)
+
+| Soglia (`reviews/reader-brief.md`) | Esito | Superata |
+|---|---|---|
+| Comprensione ≥ 38 su 44 | **44 su 44** contro `reviews/reader-key.md` | sì |
+| Q12-Q16 rispondibili e motivabili da «In breve» | Q15 «incerta» (geni di (b) e (c) non nominati, S1 non spiegata); Q13 con motivazioni in tensione con Q12 | no |
+| Leggibilità ≥ 4/5 | **3/5** | no |
+
+Nessuna risposta sbagliata. Tre risposte giuste secondo la chiave ma con un difetto del **documento**, non del lettore: domanda 8 (la frase di 11.11 «la polvere è un effetto della quota, non della regola» contraddiceva i numeri della stessa sezione: il lettore l'ha segnalato), domanda 39 (la chiave riprende la frase imprecisa di F-code-5 su «quota non finita», D7), domanda 36 (il legame tra età media e `c` non era scritto: il lettore l'ha ricavato). Le domande 21 (prodotto 21 × 5 × 2 non scritto) e 35 (geni di Q16 b, c non nominati) erano «abbastanza sicure» per lacune del documento. Soglia **non** superata: serve la seconda lettura.
+
+### Difetti dello Step 9
+
+| # | Correzione |
+|---|---|
+| D1 | 9.4: «`⌈0,99 n⌉` = `n` finché `n` < 100 (al più 99 posizioni)». La nota (4) dello Step 7 qui sopra resta com'è (file in sola aggiunta): vale la correzione |
+| D2 (Medio) | 1.2: K1 definita esattamente come la calcola il repository (`genome.js` 18-24, `/100` in 44-47): `q` = 99,61710547935216/100 = 0,9961710547935216, `SL` = 0,5, `TP` = 5,8/100 = 0,057999999999999996; 0,99617 e 0,058 dichiarati arrotondamenti. Q12 proposta con il valore esatto; 11.3, esempio di «In breve» e tabella 13 rimandano a 1.2. Misurato con uno script nuovo: con 0,99617 la traccia di R-A (esclusa la quota) cambia in 3 corse su 105 (`out/proposal.md`; lo Step 9 trovava 4 su 105 con genomi suoi) |
+| D3 | 1.2 e 11.1: capitale iniziale 10000 € (`fixedGenomeGA.js` 5), anche nell'esempio di «In breve» |
+| D4 | 9.4: generatore e costruzione dei 20 genomi (mulberry32, seme 7013, inizializzazione di R3, ordine dei geni, V6 ritirato), 210 = 21 × 5 × 2, 107520 barre per configurazione; 11.12: i 90 casi di S1 (G1 e i primi 5 genomi, 5 serie, 3 `k`, K2), i 15 di S4, le costanti di S6 (scritte anche in `out/check-symmetry.md`) |
+| D5 | 9.2: la quota si scrive in `investmentQuota` solo nelle barre in cui valgono le condizioni di `buy`, anche se l'uscita a tempo poi trasforma la decisione in `sell`; nelle altre resta l'ultima (come `ref/lib.mjs`) |
+| D6 | 9.2: l'uscita a tempo prevale su un `buy` della stessa barra (come `ref/lib.mjs`); precedenze nella versione del decodificatore |
+| D7 | F-code-5 riscritto per `NaN`, +∞, -∞ e 0; tabella di 5 rigenerata con sei quote (`ref/facts.mjs`: +∞ → quantità ∞, capitale 10000, `BUYING`; -∞ → nessun acquisto, `BUYING`), uguale al ricalcolo dello Step 9 |
+| D8 | 9.2: `N` e `T` «intero ≥ 1, oppure ∞»; `μ` in (0, ∞] (`check-domain.mjs` li accettava già) |
+| D9 | 9.2: «`b` < -1 tiene al più `N` posizioni (meno se il capitale libero finisce)» |
+| D10 | Q16 Effetto: con (a), e in (b) solo con l'uscita a tempo, le decisioni leggono portafoglio o stato; stop mobile e vendita parziale cambiano solo le esecuzioni |
+| D11 | `ref/facts.mjs` e `ref/check-symmetry.mjs` stampano virgola e «unità»; uscite rigenerate (solo formato) e tabelle ricopiate con `fill-tables.mjs` |
+
+### Problemi della prima lettura
+
+| # lettore | Correzione |
+|---|---|
+| 1 polvere (11.11, Q16) | 11.11: la polvere dipende da quota **e** regola: con K2 tutti gli acquisti sotto 1552,63 € con ogni regola (lì decide la quota); con K1 R-A 84, R-C' `N` = 1 nessuno (lì decide la regola); con K3 47 e 0. «In breve»: «dipende dalla quota e dalla regola … nessuno se la regola ammette una sola posizione» |
+| 5 Q12 a + Q13 b non misurata | Nuovo `ref/proposal.mjs` → `out/proposal.md`, nuova sezione **11.13** con due tabelle: K3 (quota esatta di K1, stop spenti) con G1: R-A 364 `buy` decisi, 111 eseguiti, 0 eseguiti da soli, **al più 2 posizioni**, 47 polvere; R-C' `N` = 1 0 polvere; sui 21 genomi al più 2 posizioni. **Le proposte non cambiano**; motivazioni rese coerenti: Q12 (a) «con Q13 (b) la prima evoluzione e il confronto con il genoma FSM differiscono solo per gli stop, G1 tiene al più 2 posizioni»; Q13 «il confronto si rigioca con le costanti FSM (con Q12 a cambiano solo gli stop)»; Q16 proposta: polvere 47 su 111 con la proposta di Q12 e Q13, gli acquisti eseguiti da soli solo «con Q13 (a)» (con stop spenti sono 0). Caso K3 aggiunto a `check-domain.mjs` (44 casi, PASS) |
+| 4, 9 sigle in «In breve» | Paragrafo **Sigle** in testa a «In breve»: R5, R6, R7, E2, E4, E6 (parità), «Qn di R1/R3», S1, S4, S6 spiegate; «R3 (Q2)» → «Q2 di R3»; Q5 di R3 spiegata in 3.1; «vendorizzato», «versione del decodificatore», «hash» spiegati alla prima occorrenza e nel glossario |
+| 3 S2 | 1.3: una riga per ciascuna di S1-S6; capitolo 7: quali sono «le due distanze» e perché S2 si rompe |
+| 2 età media | Capitolo 6: peso `(1 - c)^t`, età media `(1 - c)/c`, `c = 1/(1 + e^τ)`, valori di `c` per 5, 14, 29, 152 barre; voce di glossario |
+| 14 avvio 29/barra 29 | Capitolo 6: regola «`hold` se `t < L`», con `L` = `n` la prima decisione libera è alla barra `n` |
+| 6 colonne di 11.5 | Frase di lettura: posizioni dopo l'aggiornamento, prima dell'esecuzione della decisione della barra |
+| 7 364 contro 363 | 11.10: l'ultimo `buy` è deciso nella barra 2516, l'ultima (`out/proposal.md`) |
+| 8 contatore di Q14 | Q14 Effetto: lo conferma Luca con Q14; se no, per Q-L2 nel livello base resta solo (a). Opzioni invariate |
+| 10 3.3 frase densa | Riscritta: il confronto `0 > b + 1` dipende dal segno di `b + 1`, calcolato senza errore |
+| 11 codice nel capitolo 2 | Percorso di lettura: il capitolo 2 serve a chi implementa e verifica. Righe di codice lasciate: sono le fonti di AC-01 e AC-02 |
+| 12 gergo | 3.2 senza nome di file di decisione; 12 senza AC-10/AC-13 (stato aggiornato: verifica indipendente fatta, prima lettura fatta); 11.1 senza `W_i` e V6 (vincoli in parole) |
+| 13 `ℓ` | 9.2: `ℓ` = -∞ prima del primo `buy`; 9.3 aggiornata |
+| 15, 16 Q16, Q15 | D10; geni nominati: Q15 (b) `μ` e memoria dell'ATR, (c) memoria dell'ATR, S1 regge perché l'ATR divide tutto il punteggio; Q16 (b) `α`, `T`, `f`; (c) `κ`, più `q_min`, `q_max` se non costanti |
+| 17 tassa 0,1 % | «In breve» punto 5 (commissione e tassa su ogni ordine) e passo 3 dell'esempio (41,95 € dopo commissione e tassa) |
+| 18 totale barre di 9.4 | 107520 barre per configurazione |
+| Q-L1 «tutti i suoi costi» | «con i costi elencati in Q16» |
+
+### Parole e misure
+
+| Misura | Step 8 | Ora |
+|---|---|---|
+| «In breve» | 1771 | **1952** (budget 2000; obiettivo 1800 non raggiunto) |
+| documento (testo e tabelle) | 10587 | 12003 |
+| righe | 749 | 782 |
+| tabelle di dati legate a `out/` | 21 | 23 |
+
+«In breve» cresce di 181 parole: sigle (circa 85, chieste dal lettore), quota esatta e risultati di K3 in Q12, Q13, Q16, geni nominati in Q15 e Q16, tassa, conferma del contatore in Q14. Nello stesso giro ho tolto circa 140 parole (definizioni del problema compattate, paragrafo dopo la tabella delle estensioni, frasi ripetute dell'esempio e del `Trader`, effetto di Q12 e Q16). Scendere a 1800 toglierebbe sigle, numeri di K3 o geni che il lettore ha chiesto per rispondere da «In breve».
+
+### Controlli
+
+| Controllo | Uscita | Esito |
+|---|---|---|
+| `node ref/check-doc.mjs` (cartella di lavoro, script invariato) | 10 PASS: 25 collegamenti (9 distinti) risolti, «In breve» 1952, nessun Liquid, codice ≤ 80 colonne, 23 tabelle = `out/`, numeri della prosa degli esempi in `out/`, check-domain PASS, Q12-Q16 una volta e collegate, Q-L1 e Q-L2 con data, 9 riferimenti | PASS |
+| `node ref/proposal.mjs`, `ref/facts.mjs`, `ref/check-symmetry.mjs`, `ref/check-domain.mjs` | uscite rigenerate; facts e symmetry cambiano solo nel formato e nelle righe +∞, -∞ e nella riga delle costanti di S6; check-domain 44 casi, PASS; check-symmetry PASS | PASS |
+| `grep -c "{{\|{%"` sul documento | 0 | PASS |
+| `npm test` | «# tests 40 / # pass 40 / # fail 0» | PASS |
+| `npm run archimate:check` | «modello "eni-replay" valido (33 elementi, 55 relazioni)» | PASS |
+| `git status --short` | ` M docs/architecture/genome-decision-rule.md` (più questo file); `_data/docs.yml` invariato | PASS |
+
+Non rieseguiti: `check-containment.mjs`, `examples.mjs`, `alt1.mjs` (`ref/lib.mjs` e i loro script non sono cambiati; le loro tabelle restano uguali a `out/`). Il ricalcolo di `verify/` resta valido: le correzioni non cambiano valori, salvo le due righe nuove della tabella di 5, che lo Step 9 aveva già misurato.
+
+### Non corretto, e perché
+- **Obiettivo di 1800 parole** di «In breve»: non raggiunto (1952, sotto il budget di 2000), vedi sopra.
+- **Tabelle larghe** (9.4, 11.11, 11.13 a 11 colonne): scorrono nel loro riquadro; da guardare in NRC-H03 a 390 px.
+- **Righe di codice nel capitolo 2**: lasciate (fonti di AC-01, AC-02), con l'indicazione che il capitolo non serve per scegliere.
+- **`last_verified`** lasciato al 2026-12-20: oggi ho riletto solo `genome.js` 15-50, `fixedGenomeGA.js` 1-12 e `trader.js` 19-30, 85-130, 160-170, 205-220.
+- **Chiave delle risposte** (`reviews/reader-key.md`, domande 8 e 39): scritta sullo stato dello Step 8; per la seconda lettura va aggiornata (polvere da quota e regola; quota +∞ e -∞).
+
+**Prossimo:** seconda lettura simulata da un lettore nuovo, senza accesso a versioni o rapporti precedenti (`reviews/reading-2.md`), poi Step 10 — LIBRARIAN.
