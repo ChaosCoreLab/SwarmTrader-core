@@ -1,7 +1,7 @@
 ---
 discovered: 2026-10-11
 cycle: 009
-updated: 2026-10-19 (cycle 011 — execution prices: the earlier text said every order executes at the open; true for buys only)
+updated: 2026-12-20 (cycle 013 — links to accumulation, costs and time units); 2026-10-19 (cycle 011 — execution prices: the earlier text said every order executes at the open; true for buys only)
 topic: When Consilium orders execute, at which price, and in what order a bar's events happen
 ---
 
@@ -28,3 +28,5 @@ Per-bar order of `Algorithm.feed`, reproduced by `StrategyIndividual.feed` (`src
 The price that enters the indicator filters is a separate fact: [[consilium-ohlc4-input-price]].
 
 `Algorithm.codifyGenoma()` reads `genoma.NW` and similar fields that the adapted genome does not have; do not use it to serialise a genome. See also [[consilium-holding-semantics]].
+
+What repeated buys and sells do, the bought quantity and the costs: [[consilium-trader-accumulation-and-costs]]; time units of the day and year helpers: [[consilium-time-unit-milliseconds]].

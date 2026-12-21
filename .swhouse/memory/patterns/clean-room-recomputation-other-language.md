@@ -1,7 +1,7 @@
 ---
 discovered: 2026-10-19
 cycle: 011
-updated: 2026-12-17 (cycle 012 — false independence: author importing the verifier's library); 2026-11-15 (cycle 012 — hashes and canonical texts byte for byte; Node/Python differences)
+updated: 2026-12-21 (cycle 013 — vendored Trader rewritten in Python, imports checked both ways); 2026-12-17 (cycle 012 — false independence: author importing the verifier's library); 2026-11-15 (cycle 012 — hashes and canonical texts byte for byte; Node/Python differences)
 applicability: "Verifying a document whose numbers were produced by the author's scripts (Step 9 of research cycles)"
 ---
 
@@ -25,6 +25,9 @@ The separation of `ref/` and `verify/` is only by instruction: the work folder i
 - "Cross-language check" (same computation, two languages, shared code or shared author) and "independent recomputation" (another author, from the document only, no shared code) are different claims; write the one that holds.
 - The author never imports code from `verify/`; the verifier never imports from `ref/`. The verifier lists every cross import found in either direction as a defect.
 - Separate folders do not enforce it: check the imports (e.g. `grep -n "verify" ref/*`, `grep -n "ref/" verify/*`) before calling a result independent.
+
+## Cycle 013 (R4, decision rule)
+The Scientist rewrote in Python (`python3 -I`, standard library) the vendored `Trader`, `Broker`, `Portfolio` and `Stats` **from reading the JS code, not running it**, plus the 7 inputs, the rules R-A, R-C, R-C' and the 12 evolved-level extensions. **860 table cells, 0 differences**; containment 0 differing runs on 210 with the full trace ([[containment-trace-with-power-control]]). The import check of the cycle 012 rule was run both ways before calling the result independent (`grep -nE "ref/|/ref|\bout/" verify/*`: only a docstring; `grep -n verify ref/*.mjs`: none); the one cross-check that reused the repository engine (FSM genome, 2.5) was declared as a cross-check. Defects: 0 Critical or High, **1 Medium** (D2: the FSM invested share written rounded, 0.99617 instead of `99.61710547935216/100`, which changes 3-4 traces in 105), **10 Low** (among them an unwritten initial capital, an undeclared write-only-on-buy convention for the share, the random genomes' generator not written). Statistics over the author's random genomes reproduced only in outcome and order of magnitude, as in cycles 011 and 012.
 
 ## Known limitations
 - Random series reproduce only with the same generator: when it differs, compare statistically over several seeds (cycle 011: 8 seeds) and accept "about" values in the text.

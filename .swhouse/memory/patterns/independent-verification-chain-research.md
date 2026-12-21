@@ -1,7 +1,7 @@
 ---
 discovered: 2026-10-11
 cycle: 010
-updated: 2026-11-15 (cycle 012 — readers and verifier as one quality loop); 2026-10-19 (cycle 011 — computation as the check, clean-room recomputation, simulated reading)
+updated: 2026-12-21 (cycle 013 — the Critic compared full traces, not counts); 2026-11-15 (cycle 012 — readers and verifier as one quality loop); 2026-10-19 (cycle 011 — computation as the check, clean-room recomputation, simulated reading)
 applicability: "Research cycles whose product is a document with claims, sources and numbers (no product code), run with role subagents"
 ---
 
@@ -32,6 +32,9 @@ The chain held and was extended:
 
 ## Cycle 012 (R3, genome encoding)
 The chain held with Step 6 omitted by track: the Critic closed an open code question by reading the real database schemas instead of the model ([[consilium-duplicate-genomes]]); the Scientist's clean-room recomputation found 3 Medium defects, all specifications worded wider than they hold ([[clean-room-recomputation-other-language]], cycle 012 section); the two simulated readings (4/5 and 4/5) found what neither verifier looked for, an option borrowing another question's choice ([[two-round-independent-simulated-reading]], cycle 012 section). Verifier and readers ran in parallel without seeing each other's reports.
+
+## Cycle 013 (R4, decision rule)
+Step 6 omitted by track again; the Critic took the Destroyer's edge cases and changed the **object** of the check: full per-bar traces instead of counts, "can this test fail?", the right statistic for a claim, the units of the fields used. That found the two High findings, a rule identity wider than true and a containment check true by construction ([[2026-10-18-identity-claims-imprecise]], [[2026-12-20-containment-check-true-by-construction]]), and a new fact on the vendored code ([[consilium-time-unit-milliseconds]]). The Coordinator put the two questions that changed the structure (Q-L1, Q-L2) to the Owner **before** Step 7 instead of leaving them in the document ([[2026-12-20-decision-rule-trader-levels]]). The Scientist's clean-room pass and the two readings then found only Medium and Low defects.
 
 ## Known limitations
 - All roles ran on the same model; independence is of task and object, not of mind.

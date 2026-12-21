@@ -1,7 +1,7 @@
 ---
 discovered: 2026-10-19
 cycle: 011
-updated: 2026-11-15 (cycle 012 — two passing rounds at 4/5, defects found by each)
+updated: 2026-12-21 (cycle 013 — first round below threshold on 44/44; answer key kept in step with the document); 2026-11-15 (cycle 012 — two passing rounds at 4/5, defects found by each)
 applicability: "A document whose reader must take a decision without the domain knowledge (research documents of the epic for Luca), before it is handed over"
 ---
 
@@ -25,6 +25,14 @@ Applied as written, with the threshold fixed in `reviews/reader-brief.md` before
 - Lesson: passing the threshold does not end the loop; the second reader found the most serious content defect of the cycle. The length cost is in [[2026-11-15-summary-grew-past-reading-target]].
 
 Reports: `/home/luca/Workspace/swarmtrader-r3-work/reviews/lettore-indipendente-1.md`, `lettore-indipendente-2.md`; cycle file sections "Correzioni dopo lo Step 9 e la prima lettura simulata" and "Seconda lettura simulata e correzioni mirate".
+
+## Cycle 013 (R4, decision rule)
+Brief `reviews/reader-brief.md` written after Step 8 and **before** the first reading, with the threshold (readability >= 4/5, Q12-Q16 answerable and motivable from «In breve» alone, comprehension >= 38/44) and an explicit list of files the reader must not open, including the answer key `reviews/reader-key.md`, kept "for the coordinator only". The cycle file does not record which agent wrote brief and key; keep them away from the author of the document when possible, so the key does not inherit the author's wording.
+- **Reading 1: 3/5, 44/44, threshold not passed.** Perfect comprehension did not mean a usable summary: Q15 "uncertain" (genes of two options not named), Q13 reasons in tension with Q12. Three answers were right **according to the key** but exposed defects of the document, and in one case (question 39) the key itself repeated an imprecise sentence of the document, so it could not detect it.
+- **Stale key.** After the corrections the key described the previous version (questions 8 and 39 among others). It was updated on `c323ded` before the second reading (answers 8, 9, 12, 15, 25, 39 changed). Rule: the key is derived from a version of the document; after every correction round re-check it against the new text, and do not copy document sentences into it as answers.
+- **Reading 2 (new reader): 4/5, 44/44 (42 sure), threshold passed.** Still found a hidden choice in Q14 ([[2026-11-15-implicit-choice-stated-as-fact]]), an E2/E3 inconsistency on `TP = ∞` and a missing rule (bought quantity with costs, now in [[consilium-trader-accumulation-and-costs]]). Targeted round checked by scripts, no third reading (point 5). Reader times: «In breve» about 18-20 minutes, whole document about 2 hours (promised 15 minutes and 1.5 hours; now stated as measured).
+
+Reports: `/home/luca/Workspace/swarmtrader-r4-work/reviews/lettore-indipendente-1.md`, `lettore-indipendente-2.md`; cycle file sections "Correzioni dopo lo Step 9 e la prima lettura simulata" and "Seconda lettura simulata e correzioni mirate".
 
 ## Known limitations
 - The reader is a model: its "memory" and reading times are estimates, it marks deduced answers as uncertain; it is not Luca. Luca's own reading remains the real test.

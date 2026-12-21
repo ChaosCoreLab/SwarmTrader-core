@@ -4,6 +4,7 @@ cycle: 012
 title: Encoding of the linear-score genome (R3, issue #7) — 15 genes, centre b, log memories with ratio gene, gene-wise crossover, self-adaptive Gaussian mutation, exact hex hash
 status: active
 superseded_by: null
+updated: 2026-12-20 (cycle 013 — R4 constraints linked)
 ---
 
 ## Context
@@ -43,6 +44,7 @@ The answers follow the "start simple" criterion: one centre gene instead of two 
 - E2 implements genes, decoder (`τ2 = τ1 + ρ`), validity V1-V6/Vw/Vb/Vs, canonical form on the decoded memories, hex text and SHA-256 through the strategy contract ([[2026-10-11-strategy-contract]]); the save format carries `σ` outside the hash text.
 - E3 owns N, `σ0`, step limits, `λ`, `pm`, operator composition, duplicate removal and the "same hash ⇒ same decisions" check; Consilium does not recognise duplicates today ([[consilium-duplicate-genomes]]).
 - R4 keeps the rule homogeneous in weights and thresholds (or moves to two free thresholds with a new schema), decides whether invested share, stop loss and take profit become genes, and may normalise inputs for the known weight limit; R6 fixes the warm-up (about 150 bars for memories up to 50) and with it the final upper memory bound.
+- R4 (cycle 013): Owner constraints of 2026-12-20 in [[2026-12-20-decision-rule-trader-levels]]; the document proposes the two-threshold rule `b ± 1` unchanged at the base level (15 genes, schema `lin7-a1-v1`) and answers points 1 and 2 of section 10.2 as questions Q12-Q14, **not yet decided** by Luca.
 - The FSM genome stays the baseline; the merit of the encoding against it is untested.
 
 ## Confidence

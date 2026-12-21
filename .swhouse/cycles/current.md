@@ -1032,3 +1032,73 @@ Aggiunte in «In breve» (circa +130 parole): massimo 19 €, quota e budget nel
 `last_verified` lasciato al 2026-12-20: oggi ho riletto solo `trader.js` 19-142, 370-448 e `individual.js` 385-425. La correzione mirata dopo una lettura che supera la soglia è verificata dagli script, **non da una terza lettura** (`patterns/two-round-independent-simulated-reading`, come il ciclo 012).
 
 **Prossimo step:** Step 10 — LIBRARIAN (alla seconda lettura la soglia di AC-13 è superata in tutte e tre le condizioni). Da portare: `ref/quantity.mjs` nuovo; la scelta nascosta di Q14 trovata dal secondo lettore (stessa famiglia di `errors/2026-11-15-implicit-choice-stated-as-fact`); responsabilità E2/E3 su `TP` = ∞ chiarita sui fatti.
+
+## Step 10 — LIBRARIAN: Update Memory
+
+**Agent:** claude-opus-5-5 (subagent)
+
+**Stato del ciclo:** la regola di decisione **non è scelta**. Q12–Q16 sono aperte e Luca non ha ancora confermato la regola base R-A; nessuna voce di memoria le registra come decise, né registra come decisione la proposta del documento (R-A sul `Trader` vendorizzato, 15 geni, quota del genoma FSM, stop spenti, avvio W2, prime estensioni). Le sole scelte registrate sono le risposte dell'operatore del 2026-12-20 (dopo lo Step 1: più posizioni, due livelli di `Trader` con contenimento esatto; dopo lo Step 5: Q-L1, Q-L2, nota CAGR a R5).
+
+**Fonti di questo step:** questo file (Step 1–9, correzioni dopo lo Step 9 e dopo la seconda lettura); intestazioni di `docs/architecture/genome-decision-rule.md` (non modificato); `reviews/reader-brief.md` e intestazione di `reviews/reader-key.md` nella cartella di lavoro; memoria esistente; Step 10 del ciclo 012 come modello. Nessun file letto sotto `/var/lib/consilium`; i fatti sul codice vengono dagli Step 5 e 9 e dalle correzioni, con le righe citate lì. Lingua delle voci: inglese.
+
+### Voci aggiunte (5)
+
+| Voce | Tipo | Perché ha valore durevole |
+|---|---|---|
+| `knowledge/consilium-trader-accumulation-and-costs.md` | knowledge | Fatti sul `Trader` vendorizzato che E2, E3 ed E6 useranno: ogni `buy` eseguito apre una posizione (accumulo, anche il genoma FSM: al più 3, 1326 barre con più di una), `sell` su segnale chiude tutte con una sola vittoria o sconfitta; acquisto fallito che resta `BUYING` e si esegue da solo più tardi; `sell` senza posizioni che annulla l'ordine pendente; regola della quantità con i costi (748, 747, 746 azioni); `Broker` che ignora i costi del costruttore (0,19 % tra 2,95 e 19 €, Tobin 0,1 %, 26 %); ordini polvere sotto 1552,63 €; quota esatta del genoma FSM; quota fuori da (0, 1] o non finita accettata in silenzio (righe 124 e 389-392); `TP` = ∞ che diventa `null` in JSON; `±Infinity` del punteggio; `Position.id` con `Date.now()` e contatore del modulo, da escludere dalle tracce. Fonti: Step 5 F-code-1 … F-code-6, M-1, B-4, B-8; Step 9 sezione 4; correzioni D2, D7, lettore 2 n. 4-5 |
+| `knowledge/consilium-time-unit-milliseconds.md` | knowledge | `t` in millisecondi in SwarmTrader, divisori in secondi in `getHoldingPeriodDays`, `getYearlyPerformance` (CAGR della strategia) e `maxDays` di `trader_v2.js`: 3000 «giorni», 9995,9 «anni», 30 «giorni» = 43,2 minuti; non cambia l'ordine dei genomi su un periodo fisso, cambia valori e confronti tra periodi; uscite a tempo in barre. Nota per R5 (#9). Fonti: Step 5 F-code-7, M-3; Step 9 |
+| `decisions/2026-12-20-decision-rule-trader-levels.md` | decisions | Risposte dell'Owner del 2026-12-20 (più posizioni; livello base e livello evoluto con contenimento esatto e costi dichiarati; Q-L1 adattatore = `Trader` esteso; Q-L2 livello base senza stato; CAGR a R5) e, in una sezione a parte, ciò che **non** è deciso (Q12–Q16, conferma di R-A) |
+| `patterns/containment-trace-with-power-control.md` | patterns | Come controllare «estensioni spente = livello base»: formule eseguite anche da spente, traccia completa nei bit (decisione, stato, capitale, quota, `SL`, `TP`, chiusure, registro, statistiche; esclusi solo gli `id`), controllo di potenza con un valore di spegnimento volutamente sbagliato, prova a parole per ogni serie, ricalcolo in un altro linguaggio. Serve a E2/E3/E6 |
+| `errors/2026-12-20-containment-check-true-by-construction.md` | errors | A-2: «0 tracce diverse» dell'adattatore vero per costruzione (scritture dentro un `if`) e cieco a un `q0` sbagliato; M-7: traccia più povera della sua definizione, che avrebbe nascosto A-1. Gravità alta, corretto allo Step 7 prima del verificatore e di Luca |
+
+### Voci aggiornate (10)
+
+| Voce | Aggiornamento |
+|---|---|
+| `errors/2026-10-18-identity-claims-imprecise.md` | Sezione «Recurrence (cycle 013)»: A-1 (R-C con `N` = ∞ non è R-A; vale per R-C'), M-5 (equivalenze della soglia che si stanca), M-2 (statistica sbagliata per lo stop al 50 %), M-6 (conteggi invece di insiemi), B-2 (`tanh` e pareggi in binary64). Aggiornamento e non voce nuova: stessa famiglia |
+| `errors/2026-11-15-implicit-choice-stated-as-fact.md` | Sezione «Recurrence (cycle 013)»: in Q14 la lettura «contatore di barre = indice del tempo, non contatore escluso da Q-L2» era nell'Effetto come fatto; ora è parte delle opzioni, `[lettura dell'autore]` |
+| `errors/2026-11-15-summary-grew-past-reading-target.md` | Sezione «Prevention applied (cycle 013)»: budget di 2000 fissato allo Step 2 e misurato a ogni giro (1826, 1771, 1952, 1987), tenuto con 13 parole di margine; obiettivi 1700/1800 non raggiunti, con il motivo |
+| `patterns/two-round-independent-simulated-reading.md` | Sezione «Cycle 013»: brief con elenco dei file vietati (anche la chiave); lettura 1 **3/5** con 44/44 (comprensione perfetta non vuol dire riassunto usabile); **chiave decaduta** dopo le correzioni (domanda 39 ripeteva una frase imprecisa del documento), aggiornata su `c323ded` prima della lettura 2; lettura 2 **4/5**, 44/44, soglia superata, con la scelta nascosta di Q14 e la regola della quantità mancante. Chi abbia scritto brief e chiave non è registrato nel file del ciclo: annotato come raccomandazione (tenerli lontani dall'autore), non come fatto |
+| `patterns/clean-room-recomputation-other-language.md` | Sezione «Cycle 013»: `Trader` riscritto in Python dalla lettura del JS, 860 celle e 0 differenze, contenimento 0 su 210, controllo delle importazioni in entrambi i sensi, controllo incrociato dichiarato per il genoma FSM; D2 Medio, 10 Bassi |
+| `patterns/independent-verification-chain-research.md` | Sezione «Cycle 013»: il Critic ha cambiato oggetto (tracce complete, «il test può fallire?», statistica giusta, unità dei campi); Q-L1 e Q-L2 poste all'Owner prima dello Step 7 |
+| `decisions/2026-10-18-genome-form-linear-score.md` | Conseguenza R4: Q2 di R1 confermata per il livello base (Q-L2), stato solo nel livello evoluto; regola non decisa |
+| `decisions/2026-12-17-genome-encoding-lin7.md` | Conseguenza R4: vincoli del 2026-12-20 collegati; punti 1 e 2 di 10.2 diventati Q12–Q14, non decisi |
+| `knowledge/consilium-trader-order-timing.md`, `knowledge/consilium-holding-semantics.md` | Rimandi alle due voci knowledge nuove; campo `updated:` |
+
+### Validazione
+
+- `memory/validation/non_regression_checklist.md` — **NRC-H03 esteso** a `docs/architecture/genome-decision-rule.md` come il ciclo 012 per la codifica: modulo aggiunto; criteri in più per questo documento (voce di menu dopo la codifica, 0 `{{`/`{%` nella pagina servita, tabelle larghe di 9.4, 11.11 e 11.13 che scorrono nel riquadro a 390 px, blocchi di codice interi, collegamenti verso la codifica `#6-le-simmetrie`, `#8-dipendenze-da-r4` e 10.2 che arrivano ai titoli); colonna «Since» con «decision-rule document added cycle 013 - PENDING_HUMAN (after merge to `main`: `curl` → 200, then the checks above)»; `last_updated: 2026-12-21 (cycle 013)`. Le parti già VERIFIED restano tali.
+- **H-item eseguiti in questo ciclo:** nessuno. **Bug segnalati da un umano e corretti:** nessuno (l'articolo 25 non richiede voci nuove). Nessun modulo NRC toccato (Step 9 sezione 6).
+- **Validation matrix:** `last_updated: 2026-10-03`; cicli da allora 009–013 → 5, entro il limite di 10; nessun target, credenziale o procedura cambiati: **nessuna modifica**. Resta l'osservazione dei cicli 011–012: lo stato di `github-pages` («first deploy PENDING_HUMAN») è testo decaduto, riformulazione facoltativa allo Step 12.
+
+### Collegamenti
+Ciclo 013 ↔ ciclo 012 (`genome-encoding-lin7`, `implicit-choice-stated-as-fact`, `summary-grew-past-reading-target`, `two-round-independent-simulated-reading`, `clean-room-recomputation-other-language`), ciclo 011 (`identity-claims-imprecise`, `consilium-trader-order-timing`), ciclo 010 (`genome-form-linear-score`, `independent-verification-chain-research`), ciclo 001 (`consilium-holding-semantics`). Voci nuove: `decision-rule-trader-levels` ↔ `consilium-trader-accumulation-and-costs` ↔ `consilium-time-unit-milliseconds`; `containment-trace-with-power-control` ↔ `containment-check-true-by-construction` ↔ `identity-claims-imprecise`. Tutti i `[[nome]]` scritti in questo step risolvono a un file (controllo con `find` su tutta la memoria). Trovato un collegamento rotto **preesistente**, non di questo ciclo: `[[archimate-model-scope]]` in `errors/2026-10-05-archimate-model-semantic-defects.md` (ciclo 007); non corretto qui.
+
+### Voci scartate (e perché)
+- **Q12–Q16, conferma di R-A, proposta del documento come decisione:** non decise (AC-16); vanno nel blocco `## Human Verification` e poi in `decisions/2026-12-20-decision-rule-trader-levels.md` o in una voce nuova.
+- **Voce knowledge sulle famiglie di regole (R-A … R-F, R-P), le 12 estensioni, le simmetrie S1–S6 con la regola:** sono il contenuto del documento e in parte proposte da scegliere; copiarle duplicherebbe il documento.
+- **Voce separata su `Position.id` e `Date.now()`:** fatto piccolo, tenuto dentro `consilium-trader-accumulation-and-costs` e richiamato dal pattern del contenimento.
+- **Voce errors sulla chiave decaduta:** un solo caso, senza danno (aggiornata prima della lettura 2); come regola nel pattern delle due letture.
+- **Voce sul brief preparato da un agente separato:** il file del ciclo non registra chi l'ha scritto; solo una raccomandazione nel pattern.
+- **Errori minori** (D1, D3–D11, rilievi Bassi del Critic, problemi dei lettori non citati): corretti nel ciclo; alcuni citati come esempi nelle voci aggiornate.
+- **Stop mobile e validatore (B-6), ordine di calcolo delle soglie (B-9):** rischi dichiarati nel documento (9.2, 9.7), da E2; nessuna lezione nuova oltre al pattern del contenimento.
+
+### Cosa è ora riutilizzabile
+Per E2/E3/E6: come si comporta il `Trader` vendorizzato con segnali ripetuti, ordini pendenti, costi e input fuori dominio; le unità di tempo sbagliate dei suoi aiuti; come provare che un `Trader` esteso spento è il `Trader` di oggi con un controllo che può fallire. Per R5: CAGR in millisecondi e statistiche di vittorie non confrontabili tra regole che accumulano e no. Per i cicli di ricerca: porre all'Owner prima dello Step 7 le domande che cambiano la struttura; la chiave delle letture va riallineata al documento dopo ogni giro.
+
+### Da applicare allo Step 12
+1. `.swhouse/metrics/summary.yaml`: `memory_entries` contati sulle cartelle dopo questo step: `decisions: 11`, `patterns: 10`, `errors: 12`, `knowledge: 12` (oggi 10/9/11/10: +1 per tipo, +2 knowledge); `total_cycles`, `cycles_by_status`, `last_updated` e riga di commento del ciclo 013 secondo l'esito dell'Arbiter.
+2. `.swhouse/reputation/scores.yaml`: voce del ciclo 013 dopo lo Step 11.
+3. `docs/MAP.md`: riga di `architecture/genome-decision-rule.md` (Step 7: non fatta perché fuori dai file ammessi); facoltativo il collegamento dal capitolo 8 di `genome-encoding.md` proposto allo Step 3.
+4. Dopo la scelta di Luca: blocco `## Human Verification` con Q12–Q16 e la conferma di R-A; aggiornare `decisions/2026-12-20-decision-rule-trader-levels.md` (sezione «Not decided») o scrivere una voce nuova; se la scelta cambia un fatto delle voci knowledge (per esempio la quota esatta), aggiornarle.
+5. Dopo il merge su `main`: NRC-H03 sul nuovo documento; esito nel ciclo e nella colonna «Since».
+6. Facoltativo: riformulare lo stato `github-pages` nella validation matrix; correggere il collegamento rotto `[[archimate-model-scope]]` del ciclo 007.
+
+**File toccati dal Librarian:** 5 voci nuove in `.swhouse/memory/{decisions,patterns,errors,knowledge}/`, 10 voci aggiornate, `memory/validation/non_regression_checklist.md` (NRC-H03) e questo file (in coda). Nessuna modifica a `docs/`, `_data/`, `metrics/`, `reputation/`, `cycles/archive/`, `validation_matrix.md`, `src/`. Nessun commit.
+
+**Prossimo step:** decisioni dell'Owner su Q12–Q16, poi Step 11 — EVOLUTION MASTER
+
+### Nota del Coordinator dopo lo Step 10 (2026-12-21)
+
+- **Chi ha scritto le istruzioni di lettura:** `reviews/reader-brief.md` e la chiave `reviews/reader-key.md` li ha preparati un sub-agente separato, che non ha letto il documento come lettore e non ha scritto né corretto il documento; la chiave è stata aggiornata da un altro sub-agente dopo le correzioni dello Step 9 (sei risposte cambiate). I due lettori non hanno mai aperto la chiave. Il fatto conferma come fatto, non solo come raccomandazione, la voce `patterns/two-round-independent-simulated-reading`.
+- **Pagina di lettura per l'Owner:** copia HTML del documento al commit `abdba23`, costruita con `swarmtrader-r4-work/artifact/build.py` (34 tabelle, 3 blocchi di codice, 0 ancore mancanti): https://claude.ai/artifact/Qw73zzdPtuTXzwQqAwp4Ls. La fonte resta il repository.

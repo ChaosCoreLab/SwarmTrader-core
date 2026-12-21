@@ -4,7 +4,7 @@ cycle: 011
 title: Identities between indicators stated from reasoning, wrong in their exact wording
 severity: medium
 logged_at: Step 10 (from the cycle file; all corrected before the document went to the verifier or to Luca)
-updated: 2026-11-15 (cycle 012 — recurrence D1-D3 in the encoding document)
+updated: 2026-12-21 (cycle 013 — recurrence A-1, M-2, M-5, M-6, B-2 in the decision-rule document); 2026-11-15 (cycle 012 — recurrence D1-D3 in the encoding document)
 ---
 
 ## What happened
@@ -22,6 +22,15 @@ Same family in the genome encoding document (R3), caught by the Scientist's clea
 - **D2:** "scores equal in the bits" holds only inside one program: the decoder did not fix `c = f(τ)` to the bit, and Node and Python differ in 7.6 % of `c` ([[float-serialisation-node-python]]).
 - **D3:** "24 bits of mantissa" gave the document's own example only when read as 24 **fraction** bits.
 A related slip, an option of one question described with a choice of another, is [[2026-11-15-implicit-choice-stated-as-fact]].
+
+## Recurrence (cycle 013)
+Same family in the decision-rule document (R4, `docs/architecture/genome-decision-rule.md`), caught by the Critic at Step 5 with scripts on full traces, all corrected at Step 7:
+- **A-1 (High):** "R-C with `N` = ∞ is the two-threshold rule R-A" (Step 3 and Explorer). R-C sells only with open positions; R-A also sells without, and that `sell` cancels a pending buy ([[consilium-trader-accumulation-and-costs]]). Measured: 21 runs of 21 different, 18,656 different decisions. The identity holds for a variant R-C' (sell always allowed): 0 differences. The document now names the two rules separately.
+- **M-5:** two equivalences of a "tiring threshold" (`λ` = 1 is the position count; large `δ` is R-C `N` = 1) were false as defined; only `δ` = 0 → R-A is exact.
+- **M-2:** "a 50 % stop never triggers on ENI" used a one-bar ratio; from the entry open the minimum is 0.341 (864 entry bars would reach it). 0 stops came from short holdings, not from the series.
+- **M-6:** "R-C `N` = 1 removes exactly the dust buys" compared counts, not sets.
+- **B-2:** "same decisions for every strictly increasing `f`" holds in exact arithmetic only: `tanh` creates ties in binary64.
+A related slip, a containment check that could not fail, is [[2026-12-20-containment-check-true-by-construction]].
 
 ## Prevention
 An identity or an "is the same as" between indicators is a mathematical claim: write it with the exact quantities (units, constants, seeding, which bar) and check it by script on a series **and** by a two-line derivation before it is used to admit or exclude an input. "Approximately equal" needs its number (correlation or R²) and the parameters it holds for. Same family of error as [[2026-10-11-iir-formula-inverted-coefficient]]: a formula from memory used as a frame.
