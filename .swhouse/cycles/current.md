@@ -965,3 +965,70 @@ Non rieseguiti: `check-containment.mjs`, `examples.mjs`, `alt1.mjs` (`ref/lib.mj
 - **Chiave delle risposte** (`reviews/reader-key.md`, domande 8 e 39): scritta sullo stato dello Step 8; per la seconda lettura va aggiornata (polvere da quota e regola; quota +∞ e -∞).
 
 **Prossimo:** seconda lettura simulata da un lettore nuovo, senza accesso a versioni o rapporti precedenti (`reviews/reading-2.md`), poi Step 10 — LIBRARIAN.
+
+## Seconda lettura simulata e correzioni mirate
+
+**Agent:** claude-opus-5-5 (subagent, BUILDER)
+**Data:** 2026-12-21
+**Rapporto:** `/home/luca/Workspace/swarmtrader-r4-work/reviews/lettore-indipendente-2.md` (lettore nuovo; letti solo `reviews/reader-brief.md` e il documento, 781 righe). Chiave: `reviews/reader-key.md` aggiornata il 2026-12-21 su `c323ded`.
+**Oggetto:** `docs/architecture/genome-decision-rule.md` (copia prima delle correzioni: `notes/reading2fix-genome-decision-rule.before.md`). Nessuna decisione cambiata (Q1-Q11 di R3, Q-L1, Q-L2, nota CAGR); nessuna proposta né opzione di Q12-Q16 cambiata nel merito: rese esplicite le condizioni già implicite.
+
+### Esito della seconda lettura
+
+| Soglia (`reviews/reader-brief.md`) | Esito | Superata |
+|---|---|---|
+| Comprensione ≥ 38 su 44 | **44 su 44** contro la chiave (42 «sicure», 2 «abbastanza sicure»: 14 e 40) | sì |
+| Q12-Q16 rispondibili e motivabili da «In breve» | tutte e cinque scelte con motivo, nessuna «incerta»; lacune segnalate in Q14 (contatore, valore di `L`), Q15 («memoria dell'ATR», «sotto il massimo»), Q16 (quattro estensioni senza gruppo, gruppi combinabili, quale `N`) | sì |
+| Leggibilità ≥ 4/5 | **4/5** | sì |
+
+Nessuna risposta sbagliata. Risposte giuste con un difetto del **documento**, non del lettore: 40 (chi evita o verifica `TP` = ∞: «In breve» diceva E2, 5 e 12 dicevano E3; problema 4); 11 (746 azioni non ricalcolabili: regola della quantità con i costi non scritta; problema 5); 35 («da 1 a 3» di Q16 b capito per deduzione). Risposta 11 senza il `buy` del 2016-10-10 (dettaglio facoltativo della chiave). Tempi del lettore: «In breve» circa 18 minuti, documento circa 1 ora e 50 (promessi 15 minuti e 1 ora e mezza). **Soglia superata.**
+
+### Correzioni
+
+| # lettore | Correzione | Verifica |
+|---|---|---|
+| 1 quota in 13 | Riga Q12 del capitolo 13: «la quota esatta del genoma FSM, `q` = 99,61710547935216/100 (1.2)», come «In breve», 1.2 e 11.13 | check-doc 8 |
+| 2 Q16 | Problema di Q16: le quattro fuori dai gruppi nominate (R-D, R-E conferma, pausa, vendita solo con posizioni: «restano, per dopo (9.2)», come già nel documento, che non le proponeva); i gruppi si possono combinare, sommando geni e costi, la domanda è da quali cominciare (il modello degli script le accetta insieme, 11.12 accende R-C', annullamento e stop mobile); (a): «nessun gene con `N` costante (`N` = 1 negli esempi e nella proposta), uno se `N` è gene». Opzioni e proposta invariate; il valore di `N` non è deciso | testo |
+| 3 Q14 scelta nascosta | La conferma che il contatore di barre è un indice del tempo e non uno dei «contatori» esclusi da Q-L2 è ora detta come parte delle opzioni: «Scegliere (b) o (c) vuol dire anche confermare …; senza conferma nel livello base resta solo (a)», marcata `[lettura dell'autore]`; tolta dall'Effetto. Non decisa al posto di Luca. In (b): un genoma con avvio più lungo di `L` decide ancora nel suo avvio | `errors/2026-11-15-implicit-choice-stated-as-fact` |
+| 4 `TP` = ∞ E2/E3 | Verificato sui fatti: il pericolo c'è solo se un `Trader` passa da JSON (`portfolio.js` 125-164, `out/facts.md`); nel repository, fuori da `src/vendor/`, nessun codice lo fa (`grep` di `toJSON`/`JSON.stringify` in `src/engine/` e `src/main.js`: solo lo snapshot); per Consilium non è accertato. Quindi: E2 non deve farlo passare da JSON senza conservare ∞ (codice nuovo), E3 accerta se lo fa Consilium. Scritto uguale in Q13 (b), 5 e 12. In 5: un `TP` finito molto grande non è lo stesso spegnimento (il take profit scritto è nella traccia; uguaglianza solo sui dati, 9.4) `[non misurato]` | `grep` sul repository |
+| 5 746 azioni | 2.2 `buy`: regola della quantità (`Broker.buy`, `trader.js` 88-93, 96-140, 395): budget `q` × capitale libero, `n` dalla parte intera di budget / apertura, scende di 1 fino a quando `n` × apertura più tassa e commissione (0,19 % tra 2,95 € e 19 €) sta nel budget. 11.6: due tabelle nuove (tentativi 748, 747, 746 contro il budget 9961,71 €; i due acquisti dell'esempio, 746 e 2 azioni, 41,95 € e 12,05 €, uguali al `Trader` vendorizzato). «In breve», passo 3: «746 azioni, le più che con i costi stanno nel budget di 9961,71 € (quota × capitale, conto in 11.6)» | nuovo `ref/quantity.mjs` → `out/quantity.md`: conto a mano = `Trader` vendorizzato, «sì» |
+| 6 simboli | 1.2: righe per `τ_i` e `c`, `ρ` (`τ2 = τ1 + ρ`, [ln 2; ln 10], dalla codifica), `q0`, `q_min`, `q_max`, `o`, `H_max`, `ATR_t`, `ℓ`; 9.2: la frase su `o` e `H_max` prima dell'elenco | testo |
+| 7 «Stato dopo» | 11.2: frase di lettura (stato dopo `buy()`/`sell()` della barra; acquisto eseguito → `HOPING`, il `buy` della barra lo riporta a `BUYING`; dopo la vendita resta `SELLING`); 2.2 `sell` con posizioni: lo stato resta `SELLING` fino al `buy` seguente (`trader.js` 411-424) | lettura del codice |
+| 8 rimandi a R3 | 3.2, riga R-F: «una soglia sola toglie la zona di attesa `b ± 1` voluta da Q5 di R3»; capitolo 10: collegamento alla sezione 10.2 della codifica | ancora esistente nella codifica |
+| 9 gergo | 12: tolta la frase sulle letture simulate; «fase esplorativa» → «una prima versione di queste misure» in 3.2 e 11.11 (titolo di 11.11 cambiato; nessun collegamento interno lo usava) | check-doc 2 |
+| 10 938 in K2 e K3 | 11.13: le 938 barre sono **le stesse** con K2 e K3 (non solo lo stesso numero): posizioni chiuse solo su segnale, e con K3 il secondo acquisto di ogni ingresso riesce sempre, nella stessa barra di K2 (47 su 47) | `out/quantity.md` |
+| 11 massimo 19 € | «In breve», punto 5: «(minimo 2,95 €, massimo 19 €)» | F-code-3 |
+| 12 RSI, OBV | Glossario: «RSI centrato» e «OBV normalizzato» con la definizione del catalogo e il collegamento | catalogo, righe 53 e 58 |
+| 13 9.4 densa | 9.4 in tre paragrafi: che cosa confronta; 210 = 21 × 5 × 2 e 107520 barre; *Come sono fatti i genomi* | testo |
+| 14 portata | 9.4: «Lo script controlla queste 5 serie; che il contenimento valga per ogni serie ammessa viene dalla prova a parole di 9.3» | testo |
+| tempi | Percorso di lettura: «In breve» circa 20 minuti, documento circa due ore (misure del lettore) | - |
+| Q15 lacune | «In breve»: l'ATR «una media con la sua memoria»; stop «sotto il massimo raggiunto dall'ingresso» | testo |
+
+Non corretto: nessun problema del lettore resta aperto. Per (8) «L2 di R3» resta la sigla, già spiegata in 1.3, e «10.2 punto 1» ha ora il collegamento alla codifica: il capitolo 10 non ripete R3 (AC-14).
+
+### Parole e misure
+
+| Misura | Prima | Ora |
+|---|---|---|
+| «In breve» | 1952 | **1987** (budget 2000) |
+| documento (testo e tabelle) | 12003 | 12643 |
+| righe | 782 | 812 |
+| tabelle di dati legate a `out/` | 23 | 25 |
+
+Aggiunte in «In breve» (circa +130 parole): massimo 19 €, quota e budget nel passo 3, conferma del contatore in Q14 e `L` in (b), «massimo raggiunto dall'ingresso» e ATR in Q15, quattro estensioni, combinazione dei gruppi e `N` in Q16, `TP` = ∞ in Q13 (b). Tolte nello stesso giro (circa -95): percorso del codice vendorizzato nel paragrafo sul `Trader`, frase sulle simmetrie nel livello base, proposizione su vendorizzato invariato nel livello evoluto, prova del contenimento compattata, posizioni di Q12 compattate, pesi di G1 nell'esempio (rimando a 11.6), frase sui cancelli nell'Effetto di Q15, frase d'apertura delle domande unita. Margine al budget: 13 parole.
+
+### Controlli
+
+| Controllo | Uscita | Esito |
+|---|---|---|
+| `node ref/check-doc.mjs` (script invariato) | 10 PASS: 25 collegamenti interni (9 distinti), «In breve» 1987, nessun Liquid, codice ≤ 80 colonne, 25 tabelle = `out/`, 231 numeri della prosa degli esempi in `out/`, check-domain PASS, Q12-Q16 una volta e collegate, Q-L1 e Q-L2 con data, 9 riferimenti | PASS |
+| `node ref/quantity.mjs` (nuovo) | conto a mano = `Trader` vendorizzato (746 e 2 azioni; 41,95 e 12,05 €); 938 barre, stesso insieme con K2 e K3; 47 secondi acquisti nella stessa barra | PASS |
+| `node ref/proposal.mjs` | rieseguito, tabelle invariate (check-doc 5) | PASS |
+| `grep -c "{{\|{%"` sul documento | 0 | PASS |
+| `npm test` | «# tests 40 / # pass 40 / # fail 0» | PASS |
+| `npm run archimate:check` | «modello "eni-replay" valido (33 elementi, 55 relazioni)» | PASS |
+| `git status --short` | ` M docs/architecture/genome-decision-rule.md` (più questo file) | PASS |
+
+`last_verified` lasciato al 2026-12-20: oggi ho riletto solo `trader.js` 19-142, 370-448 e `individual.js` 385-425. La correzione mirata dopo una lettura che supera la soglia è verificata dagli script, **non da una terza lettura** (`patterns/two-round-independent-simulated-reading`, come il ciclo 012).
+
+**Prossimo step:** Step 10 — LIBRARIAN (alla seconda lettura la soglia di AC-13 è superata in tutte e tre le condizioni). Da portare: `ref/quantity.mjs` nuovo; la scelta nascosta di Q14 trovata dal secondo lettore (stessa famiglia di `errors/2026-11-15-implicit-choice-stated-as-fact`); responsabilità E2/E3 su `TP` = ∞ chiarita sui fatti.
